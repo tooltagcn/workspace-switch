@@ -22,6 +22,8 @@ const TEMPLATE_FILES = [
   'kiro-cli.json',
   'kimi.json',
   'pi.json',
+  'trae.json',
+  'trae-cn.json',
 ];
 
 let cachedTemplates: AgentTemplate[] | null = null;

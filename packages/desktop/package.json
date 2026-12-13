@@ -8,7 +8,8 @@
   "description": "Workspace Switch",
   "build": {
     "appId": "com.workspaceswitch.desktop",
-    "productName": "Workspace Switch",
+    "productName": "workspace-switch",
+    "artifactName": "workspace-switch-${version}.${ext}",
     "directories": {
       "output": "dist"
     },
@@ -23,14 +24,19 @@
     ],
     "mac": {
       "target": "dmg",
-      "icon": "build/icon.icns"
+      "icon": "build/icon.icns",
+      "extendInfo": {
+        "CFBundleName": "Workspace Switch",
+        "CFBundleDisplayName": "Workspace Switch"
+      }
     },
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico"
     },
     "linux": {
-      "icon": "build/icon.png"
+      "icon": "build/icon.png",
+      "executableName": "workspace-switch"
     },
     "extraMetadata": {
       "description": "Workspace Switch Desktop",

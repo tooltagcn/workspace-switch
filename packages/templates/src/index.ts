@@ -33,6 +33,8 @@ const TEMPLATE_FILES = [
   'kiro-cli.json',
   'kimi.json',
   'pi.json',
+  'trae.json',
+  'trae-cn.json',
 ];
 
 const thisDir = path.dirname(fileURLToPath(import.meta.url));

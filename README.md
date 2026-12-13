@@ -73,7 +73,7 @@ workspace-switch/
 - **Project 管理** — 按项目启用/禁用 Agent、按项目应用 Skill
 - **全局搜索** — `Cmd+K` / `Ctrl+K` 打开，按类型分组，键盘导航
 - **设置页** — 工作区路径、主题、语言、API Key 管理
-- **18 个内置 Agent 模板** — Claude Code、Codex、Cursor、Copilot、Qoder CN、OpenCode、OpenClaude、Hermes、Qwen Code、Gemini CLI、Qoder、Factory、Droid、Aider、CodeBuddy、Kiro CLI、Kimi、Pi
+- **20 个内置 Agent 模板** — Claude Code、Codex、Cursor、Copilot、Qoder CN、OpenCode、OpenClaude、Hermes、Qwen Code、Gemini CLI、Qoder、Factory、Droid、Aider、CodeBuddy、Kiro CLI、Kimi、Pi、Trae、Trae CN
 
 ### 方式一：源码直接运行（开发模式）
 
@@ -171,16 +171,16 @@ pnpm --filter @ws/desktop electron:build
 
 ```
 packages/desktop/dist/
-├── Workspace Switch-0.0.0.dmg    # 安装包（双击打开，拖拽安装）
+├── workspace-switch-<version>.dmg  # 安装包（双击打开，拖拽安装）
 ├── mac/
-│   └── Workspace Switch.app/     # 可直接运行的 .app 应用
+│   └── workspace-switch.app/       # 可直接运行的 .app 应用（Finder 显示名仍为 Workspace Switch）
 └── builder-effective-config.yaml # 打包配置记录
 ```
 
 #### 4. 安装
 
-- **DMG 方式**：双击 `Workspace Switch-0.0.0.dmg`，将应用拖入 Applications 文件夹
-- **直接运行**：打开 `packages/desktop/dist/mac/Workspace Switch.app`
+- **DMG 方式**：双击 `packages/desktop/dist/workspace-switch-<version>.dmg`，将应用拖入 Applications 文件夹
+- **直接运行**：打开 `packages/desktop/dist/mac/workspace-switch.app`
 
 #### 5. 首次启动
 
@@ -191,6 +191,32 @@ node packages/cli/dist/index.js init
 ```
 
 > 注意：打包后的应用未经代码签名（除非配置了 Apple Developer 证书），首次打开时 macOS 可能提示"无法验证开发者"。前往 **系统设置 > 隐私与安全性**，点击"仍要打开"即可。
+
+---
+
+## 发版（tag → CI 打包 → Release）
+
+版本号由 git tag `vX.Y.Z` 作为唯一事实源，`Makefile` 提供一键发版：
+
+```bash
+make tag                 # 自动递增 patch：v0.0.1 → v0.0.2
+make tag BUMP=minor      # 递增 minor：v0.1.0
+make tag BUMP=major      # 递增 major：v1.0.0
+make tag VERSION=1.2.3   # 显式指定版本
+```
+
+`make tag` 会依次执行：
+
+1. 校验工作区干净（有未提交改动会直接中止）
+2. 基于最新 `v*` tag 计算下一个版本号
+3. 将版本号写入根目录与各子包的 `package.json`
+4. 提交 `chore(release): vX.Y.Z`
+5. 创建 annotated tag 并推送 commit + tag
+
+推送 tag 后，GitHub Actions（`.github/workflows/build.yml`）会：
+
+- 在 macOS / Windows 上打包（产物名 `workspace-switch-<version>.dmg` / `workspace-switch-<version>.exe`）
+- 自动创建 GitHub Release，附上安装包并生成 Release Notes
 
 ---
 

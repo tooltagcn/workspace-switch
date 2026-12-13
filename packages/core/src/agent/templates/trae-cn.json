@@ -1,0 +1,20 @@
+{
+  "id": "trae-cn",
+  "name": "Trae CN",
+  "configDirName": ".trae-cn",
+  "mcpFile": "mcp.json",
+  "mcpField": "mcpServers",
+  "skillDir": "skills",
+  "icon": "trae",
+  "targetFormat": "json-map",
+  "entryFormat": {
+    "format": "json-map",
+    "envTransform": "${env:VAR}",
+    "fieldMapping": {
+      "command": "command",
+      "args": "args",
+      "url": "url",
+      "env": "env"
+    }
+  }
+}

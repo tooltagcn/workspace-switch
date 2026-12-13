@@ -142,8 +142,8 @@ describe('Agent template rendering snapshots', () => {
     }
   });
 
-  it('loads all 18 templates', () => {
-    expect(templates.length).toBe(18);
+  it('loads all 20 templates', () => {
+    expect(templates.length).toBe(20);
   });
 
   it('all templates pass JSON Schema validation', () => {

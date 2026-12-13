@@ -7,9 +7,9 @@ import { initBuiltinAgents } from '../agent/init-builtins.js';
 import { listAgents, getAgent, updateAgent } from '../agent/registry.js';
 
 describe('Agent templates', () => {
-  it('loads 18 built-in templates', () => {
+  it('loads 20 built-in templates', () => {
     const templates = loadTemplates();
-    expect(templates).toHaveLength(18);
+    expect(templates).toHaveLength(20);
     const ids = templates.map((t) => t.id).sort();
     expect(ids).toEqual([
       'aider',
@@ -30,6 +30,8 @@ describe('Agent templates', () => {
       'qoder',
       'qoder-cn',
       'qwen-code',
+      'trae',
+      'trae-cn',
     ]);
   });
 
@@ -107,10 +109,10 @@ describe('initBuiltinAgents', () => {
     db.close();
   });
 
-  it('creates all 18 builtin agents', () => {
+  it('creates all 20 builtin agents', () => {
     initBuiltinAgents(db, '/Users/test');
     const agents = listAgents(db);
-    expect(agents).toHaveLength(18);
+    expect(agents).toHaveLength(20);
     for (const a of agents) {
       expect(a.builtin).toBe(true);
     }
@@ -127,7 +129,7 @@ describe('initBuiltinAgents', () => {
     initBuiltinAgents(db, '/Users/test');
     initBuiltinAgents(db, '/Users/test');
     const agents = listAgents(db);
-    expect(agents).toHaveLength(18);
+    expect(agents).toHaveLength(20);
   });
 
   it('preserves user-customized builtin fields on re-init', () => {
@@ -173,6 +175,16 @@ describe('initBuiltinAgents', () => {
       command: 'command', args: 'args', url: 'url', env: 'environment',
     });
     expect(agent.skillDir).toBe('my-commands');
+  });
+
+  it('migrates the opencode skill dir from the legacy commands default', () => {
+    initBuiltinAgents(db, '/Users/test');
+
+    // Existing installs were seeded with the old (incorrect) `commands` skill dir.
+    updateAgent(db, 'opencode', { skillDir: 'commands' });
+
+    initBuiltinAgents(db, '/Users/test');
+    expect(getAgent(db, 'opencode')!.skillDir).toBe('skills');
   });
 
   it('fills empty fields from the template on re-init', () => {

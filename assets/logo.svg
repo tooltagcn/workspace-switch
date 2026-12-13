@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="hub" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3123AE"/>
+      <stop offset="1" stop-color="#7A47C2"/>
+    </linearGradient>
+    <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%">
+      <feDropShadow dx="0" dy="10" stdDeviation="16" flood-color="#3123AE" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="232" fill="#F5E1DA"/>
+  <line x1="512.00" y1="380.00" x2="512.00" y2="174.00" stroke="#A87FD4" stroke-width="20" stroke-linecap="round"/>
+<line x1="626.32" y1="446.00" x2="804.72" y2="343.00" stroke="#A87FD4" stroke-width="20" stroke-linecap="round"/>
+<line x1="626.32" y1="578.00" x2="804.72" y2="681.00" stroke="#A87FD4" stroke-width="20" stroke-linecap="round"/>
+<line x1="512.00" y1="644.00" x2="512.00" y2="850.00" stroke="#A87FD4" stroke-width="20" stroke-linecap="round"/>
+<line x1="397.68" y1="578.00" x2="219.28" y2="681.00" stroke="#A87FD4" stroke-width="20" stroke-linecap="round"/>
+<line x1="397.68" y1="446.00" x2="219.28" y2="343.00" stroke="#A87FD4" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="512.00" cy="174.00" r="38" fill="#7A47C2"/>
+<circle cx="804.72" cy="343.00" r="38" fill="#7A47C2"/>
+<circle cx="804.72" cy="681.00" r="38" fill="#7A47C2"/>
+<circle cx="512.00" cy="850.00" r="38" fill="#7A47C2"/>
+<circle cx="219.28" cy="681.00" r="38" fill="#7A47C2"/>
+<circle cx="219.28" cy="343.00" r="38" fill="#7A47C2"/>
+  <circle cx="512" cy="512" r="132" fill="url(#hub)" filter="url(#shadow)"/>
+  <polygon points="512.83,426.56 491.48,455.62 477.80,418.03" fill="#FFFFFF"/>
+  <path d="M 539.36 436.82 A 80 80 0 1 1 484.64 436.82" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round"/>
+</svg>

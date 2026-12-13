@@ -5,7 +5,7 @@
   "candidateDirNames": [".config/opencode", ".opencode"],
   "mcpFile": "opencode.jsonc",
   "mcpField": "mcp",
-  "skillDir": "commands",
+  "skillDir": "skills",
   "icon": "opencode",
   "targetFormat": "json-map",
   "entryFormat": {
@@ -31,6 +31,7 @@
     "configDirName": ".opencode",
     "mcpFile": "config.json",
     "mcpField": "mcpServers",
+    "skillDir": "commands",
     "envTransform": "${env:VAR}",
     "fieldMapping": {
       "command": "command",

@@ -29,6 +29,10 @@ interface SkillStore {
   removeTag: (skillId: string, tag: string) => Promise<void>;
   getSkillContent: (id: string) => Promise<any>;
   saveSkillContent: (id: string, content: string) => Promise<any>;
+  listSkillFiles: (id: string) => Promise<any>;
+  getSkillFile: (id: string, relPath: string) => Promise<any>;
+  saveSkillFile: (id: string, relPath: string, content: string) => Promise<any>;
+  deleteSkillFile: (id: string, relPath: string) => Promise<any>;
   checkConsistency: () => Promise<any>;
   fixConsistency: () => Promise<any>;
   scanApplyStatus: () => Promise<any>;
@@ -82,6 +86,18 @@ export const useSkillStore = create<SkillStore>((set, get) => ({
       set({ skills: get().skills.map((s) => (s.id === id ? result.skill : s)) });
     }
     return result;
+  },
+  listSkillFiles: async (id) => {
+    return api.listSkillFiles(id);
+  },
+  getSkillFile: async (id, relPath) => {
+    return api.getSkillFile(id, relPath);
+  },
+  saveSkillFile: async (id, relPath, content) => {
+    return api.saveSkillFile(id, relPath, content);
+  },
+  deleteSkillFile: async (id, relPath) => {
+    return api.deleteSkillFile(id, relPath);
   },
   checkConsistency: async () => {
     return api.checkSkillConsistency();

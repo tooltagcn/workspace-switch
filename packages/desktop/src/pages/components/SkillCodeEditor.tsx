@@ -7,17 +7,19 @@ import { useUiStore } from '../../stores/uiStore.js';
 import { frontmatterHighlight } from './codemirrorFrontmatter.js';
 
 /**
- * Shared CodeMirror setup for SKILL.md editing: markdown highlighting,
- * frontmatter block marking, Tab indentation, theme following the app,
- * and a bounded height so long documents scroll inside the container.
+ * Shared CodeMirror setup for skill file editing: markdown highlighting when
+ * requested, Tab indentation, theme following the app, and a bounded height so
+ * long documents scroll inside the container.
  * Render inside a parent that gives it a height (h-full or a fixed one).
  */
 export default function SkillCodeEditor({
   value,
   onChange,
+  markdown: markdownEnabled = true,
 }: {
   value: string;
   onChange: (value: string) => void;
+  markdown?: boolean;
 }) {
   const theme = useUiStore((s) => s.theme);
   const [systemDark, setSystemDark] = useState(
@@ -26,15 +28,14 @@ export default function SkillCodeEditor({
 
   const extensions = useMemo(
     () => [
-      markdown(),
-      frontmatterHighlight,
+      ...(markdownEnabled ? [markdown(), frontmatterHighlight] : []),
       keymap.of([indentWithTab]),
       EditorView.theme({
         '&': { height: '100%' },
         '.cm-scroller': { overflow: 'auto' },
       }),
     ],
-    [],
+    [markdownEnabled],
   );
 
   useEffect(() => {

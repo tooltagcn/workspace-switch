@@ -74,7 +74,7 @@ function SkillDetail({
           onClick={onEditContent}
           className="w-full px-4 py-2 border dark:border-gray-700 border-gray-300 dark:border-gray-700 rounded-lg hover:bg-gray-50 text-sm"
         >
-          {t('skill.editor.editContent')}
+          {t('skill.editor.editFiles')}
         </button>
         <button
           onClick={onApply}

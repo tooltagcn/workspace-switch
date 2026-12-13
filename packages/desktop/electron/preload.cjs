@@ -22,6 +22,10 @@ const api = {
   removeSkillTag: (skillId, tag) => ipcRenderer.invoke('skill:removeTag', skillId, tag),
   getSkillContent: (id) => ipcRenderer.invoke('skill:getContent', id),
   saveSkillContent: (id, content) => ipcRenderer.invoke('skill:saveContent', id, content),
+  listSkillFiles: (skillId) => ipcRenderer.invoke('skill:listFiles', skillId),
+  getSkillFile: (skillId, relPath) => ipcRenderer.invoke('skill:getFile', skillId, relPath),
+  saveSkillFile: (skillId, relPath, content) => ipcRenderer.invoke('skill:saveFile', skillId, relPath, content),
+  deleteSkillFile: (skillId, relPath) => ipcRenderer.invoke('skill:deleteFile', skillId, relPath),
   createManualSkill: (name, content) => ipcRenderer.invoke('skill:createManual', name, content),
 
   // Skill scan / apply
@@ -38,6 +42,12 @@ const api = {
   searchSkillDiscovery: (providerId, query) => ipcRenderer.invoke('skill:discovery:search', providerId, query),
   installSkillDiscovery: (providerId, name, source) => ipcRenderer.invoke('skill:discovery:install', providerId, name, source),
   listSkillProviders: () => ipcRenderer.invoke('skill:discovery:providers'),
+  onSkillInstallComplete: (callback) => ipcRenderer.on('skill:discovery:install-complete', (_event, payload) => callback(payload)),
+  onSkillInstallFailed: (callback) => ipcRenderer.on('skill:discovery:install-failed', (_event, payload) => callback(payload)),
+  removeSkillInstallListeners: () => {
+    ipcRenderer.removeAllListeners('skill:discovery:install-complete');
+    ipcRenderer.removeAllListeners('skill:discovery:install-failed');
+  },
   openDirectoryDialog: () => ipcRenderer.invoke('dialog:openDirectory'),
   openFileDialog: () => ipcRenderer.invoke('dialog:openFile'),
 

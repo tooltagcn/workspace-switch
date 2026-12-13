@@ -2,7 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { searchSkillsOnline, installSkillFromRegistry } from '../skill/registry.js';
+import {
+  searchSkillsOnline,
+  installSkillFromRegistry,
+  SKILL_INSTALL_HARD_TIMEOUT_MS,
+} from '../skill/registry.js';
 
 vi.mock('node:child_process', () => {
   const actual = vi.importActual('node:child_process');
@@ -160,5 +164,33 @@ describe('installSkillFromRegistry', () => {
     fakeChild.emitError(err);
 
     await expect(promise).rejects.toThrow('npx is not available');
+  });
+
+  it('imports existing files when the install process times out', async () => {
+    const skillsDir = path.join(tmpDir, 'skills');
+    const actualName = 'slow-skill';
+    const agentSkillsDir = path.join(mockHome, '.agents', 'skills', actualName);
+    fs.mkdirSync(agentSkillsDir, { recursive: true });
+    fs.writeFileSync(path.join(agentSkillsDir, 'SKILL.md'), '# slow-skill\n');
+
+    vi.useFakeTimers();
+    const promise = installSkillFromRegistry({ skillsDir, skillName: actualName });
+    await spawned;
+    vi.advanceTimersByTime(SKILL_INSTALL_HARD_TIMEOUT_MS);
+    vi.useRealTimers();
+
+    const result = await promise;
+    expect(result.name).toBe(actualName);
+    expect(fs.existsSync(path.join(skillsDir, actualName, 'SKILL.md'))).toBe(true);
+  });
+
+  it('throws when the install process times out without files', async () => {
+    vi.useFakeTimers();
+    const promise = installSkillFromRegistry({ skillsDir: tmpDir, skillName: 'missing-skill' });
+    await spawned;
+    vi.advanceTimersByTime(SKILL_INSTALL_HARD_TIMEOUT_MS);
+    vi.useRealTimers();
+
+    await expect(promise).rejects.toThrow('timed out');
   });
 });

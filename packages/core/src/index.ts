@@ -50,7 +50,12 @@ export { importSkillFromLocal, importSkillFromGit, normalizeGitUrl } from './ski
 export { importSkillFromArchive } from './skill/archive.js';
 
 export type { SkillSearchResult as RegistrySearchResult, InstallFromRegistryOptions, InstallResult } from './skill/registry.js';
-export { searchSkillsOnline, installSkillFromRegistry } from './skill/registry.js';
+export {
+  searchSkillsOnline,
+  installSkillFromRegistry,
+  SKILL_INSTALL_FOREGROUND_TIMEOUT_MS,
+  SKILL_INSTALL_HARD_TIMEOUT_MS,
+} from './skill/registry.js';
 
 export type { SkillSearchResult, SkillProvider } from './skill/discovery/types.js';
 export { registerSkillProvider, getSkillProvider, listSkillProviders } from './skill/discovery/registry.js';
@@ -62,6 +67,16 @@ export { validateSkill, validateSkillContent } from './skill/validator.js';
 
 export type { SkillContentResult, SaveSkillContentResult } from './skill/content.js';
 export { readSkillContent, saveSkillContent } from './skill/content.js';
+
+export type { SkillFileEntry, SkillFileContent, SaveSkillFileResult } from './skill/files.js';
+export {
+  SKILL_FILE_MAX_BYTES,
+  resolveSkillDir,
+  listSkillFiles,
+  readSkillFile,
+  writeSkillFile,
+  deleteSkillFile,
+} from './skill/files.js';
 
 export { initWorkspace } from './workspace/init.js';
 export type { InitWorkspaceResult, WorkspaceSubDir } from './workspace/init.js';

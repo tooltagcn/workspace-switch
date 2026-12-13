@@ -424,6 +424,15 @@ WS 支持 **4 类来源**，用户可按习惯选用；GUI 顶部以"标签页 /
 ##### D. 主目录内手工新建（P0）
 - 手工新建：GUI 弹窗填写 name / description → 直接在 `~/.workspace_switch/skills/<name>/` 下创建 SKILL.md 模板
 
+##### E. Skill 文件管理（P0）
+Skill 目录内的全部文件均可直接在 GUI 中管理，用于维护 `scripts/`、`references/`、`templates/`、`assets/`、`examples/` 等常见附件目录：
+- **查看**：文件树展示 Skill 目录结构（目录优先），点击文件在编辑器中打开
+- **添加**：输入相对路径（如 `scripts/run.sh`）新建文件，自动创建父目录；侧栏提供常见目录快捷入口
+- **修改**：编辑并原子保存；`SKILL.md` 走 frontmatter 校验，其他文件直接写入
+- **删除**：删除文件或空目录；`SKILL.md` 不可通过文件管理删除
+- 安全约束：路径必须是 Skill 目录内的相对路径（拒绝 `..`、绝对路径、symlink 穿越），单文件上限 2 MB，二进制文件只读
+- CLI：`ws_cli skill files --id <id>` 列文件；`ws_cli skill content --id <id> --path scripts/run.sh [--file <path>]` 查看 / 写入
+
 ##### 公共校验
 无论来源，所有 Skill 入主目录前必须通过：
 1. 包含合法 `SKILL.md`（含 frontmatter：`name` / `description`）
@@ -568,7 +577,7 @@ ws_cli doctor                              # 健康检查（环境、依赖、�
 | --- | --- |
 | 仪表盘 | 主目录健康度、各 Agent 同步状态、快捷入口 |
 | Agent 管理 | Agent 列表 / 详情 / 添加 / 编辑 |
-| Skill 库 | 列表 / 筛选 / 标签云 / 详情 / 预览 SKILL.md |
+| Skill 库 | 列表 / 筛选 / 标签云 / 详情 / 文件管理（SKILL.md、scripts、references） |
 | MCP 库 | 列表 / 详情 / 健康状态 |
 | Provider 库 | 列表 / 详情 / Key 管理 |
 | 设置 | 主目录路径、API Key、主题、语言 |

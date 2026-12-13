@@ -67,7 +67,7 @@ workspace-switch/
 
 - **Dashboard** — 工作区健康概览、Agent 同步状态、快捷操作入口
 - **Agent 管理** — CRUD、自动检测本机已安装的 Agent
-- **Skill 管理** — CRUD、标签管理、反向扫描向导、Apply / Unapply 到指定 Agent、批量操作
+- **Skill 管理** — CRUD、标签管理、反向扫描向导、Apply / Unapply 到指定 Agent、批量操作、文件管理（SKILL.md / scripts / references / templates / assets 等）
 - **MCP 管理** — CRUD、反向扫描、Apply 到指定 Agent（自动格式转换）
 - **Provider 管理** — CRUD、API Key 安全存储（macOS Keychain）
 - **Project 管理** — 按项目启用/禁用 Agent、按项目应用 Skill
@@ -256,6 +256,10 @@ ws_cli skill apply --skill my-skill --agent claude-code
 ws_cli skill unapply --skill my-skill --agent claude-code
 ws_cli skill sync --mode full            # 反向扫描：从 Agent 目录导入 Skill
 ws_cli skill tag --id <id> --add coding productivity
+ws_cli skill files --id <id>             # 列出 Skill 目录下的文件
+ws_cli skill content --id <id>           # 查看 SKILL.md
+ws_cli skill content --id <id> --path scripts/run.sh          # 查看脚本
+ws_cli skill content --id <id> --path references/guide.md --file ./guide.md   # 写入引用文件
 ws_cli skill search --query "code review"
 ws_cli skill install --name some-skill
 ```

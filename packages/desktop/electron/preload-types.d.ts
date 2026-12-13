@@ -17,6 +17,10 @@ export interface WsApi {
   removeSkillTag: (skillId: string, tag: string) => Promise<any>;
   getSkillContent: (id: string) => Promise<any>;
   saveSkillContent: (id: string, content: string) => Promise<any>;
+  listSkillFiles: (skillId: string) => Promise<any>;
+  getSkillFile: (skillId: string, relPath: string) => Promise<any>;
+  saveSkillFile: (skillId: string, relPath: string, content: string) => Promise<any>;
+  deleteSkillFile: (skillId: string, relPath: string) => Promise<any>;
   createManualSkill: (name: string, content: string) => Promise<any>;
   scanSkills: () => Promise<any>;
   applySkill: (skillId: string, agentId: string) => Promise<any>;
@@ -31,6 +35,13 @@ export interface WsApi {
   searchSkillDiscovery: (providerId: string, query: string) => Promise<any>;
   installSkillDiscovery: (providerId: string, name: string, source: string) => Promise<any>;
   listSkillProviders: () => Promise<{ id: string; name: string; description: string; inputPlaceholder: string }[]>;
+  onSkillInstallComplete: (
+    callback: (payload: { providerId: string; requestedName: string; skill: any }) => void,
+  ) => void;
+  onSkillInstallFailed: (
+    callback: (payload: { providerId: string; requestedName: string; error: string }) => void,
+  ) => void;
+  removeSkillInstallListeners: () => void;
   openDirectoryDialog: () => Promise<{ canceled: boolean; path: string | null }>;
   openFileDialog: () => Promise<{ canceled: boolean; path: string | null }>;
   listMcps: (filter?: { tags?: string[]; agentId?: string }) => Promise<any>;

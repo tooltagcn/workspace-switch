@@ -13,6 +13,10 @@ import {
   deleteSkill,
   readSkillContent,
   saveSkillContent,
+  listSkillFiles,
+  readSkillFile,
+  writeSkillFile,
+  deleteSkillFile,
   createSkillManually,
   validateSkillContent,
   addTag as addSkillTag,
@@ -96,6 +100,7 @@ import {
   registerSkillProvider,
   getSkillProvider,
   listSkillProviders,
+  SKILL_INSTALL_FOREGROUND_TIMEOUT_MS,
   SkillsShProvider,
   GitHubUrlProvider,
   logger,
@@ -205,6 +210,28 @@ export function registerIpcHandlers(): void {
     try {
       return saveSkillContent(getDb(), skillId, content, getDataDir());
     } catch (e) { logger.error('skill:saveContent error:', e); throw e; }
+  });
+
+  // Skill files (scripts/, references/, …) list/read/write/delete
+  ipcMain.handle('skill:listFiles', (_event, skillId: string) => {
+    try {
+      return listSkillFiles(getDb(), skillId, getDataDir());
+    } catch (e) { logger.error('skill:listFiles error:', e); throw e; }
+  });
+  ipcMain.handle('skill:getFile', (_event, skillId: string, relPath: string) => {
+    try {
+      return readSkillFile(getDb(), skillId, relPath, getDataDir());
+    } catch (e) { logger.error('skill:getFile error:', e); throw e; }
+  });
+  ipcMain.handle('skill:saveFile', (_event, skillId: string, relPath: string, content: string) => {
+    try {
+      return writeSkillFile(getDb(), skillId, relPath, content, getDataDir());
+    } catch (e) { logger.error('skill:saveFile error:', e); throw e; }
+  });
+  ipcMain.handle('skill:deleteFile', (_event, skillId: string, relPath: string) => {
+    try {
+      return deleteSkillFile(getDb(), skillId, relPath, getDataDir());
+    } catch (e) { logger.error('skill:deleteFile error:', e); throw e; }
   });
 
   ipcMain.handle('mcp:addTag', (_event, mcpId: string, tag: string) => addMcpTag(getDb(), mcpId, tag));
@@ -330,23 +357,72 @@ export function registerIpcHandlers(): void {
     }
   });
 
-  ipcMain.handle('skill:discovery:install', async (_event, providerId: string, name: string, source: string) => {
+  ipcMain.handle('skill:discovery:install', async (event, providerId: string, name: string, source: string) => {
     logger.info(`skill:discovery:install provider=${providerId} name=${JSON.stringify(name)}`);
-    try {
-      const provider = getSkillProvider(providerId);
-      if (!provider) throw new Error(`Unknown skill provider: ${providerId}`);
-      const skillsDir = path.join(getDataDir(), 'skills');
+    const provider = getSkillProvider(providerId);
+    if (!provider) throw new Error(`Unknown skill provider: ${providerId}`);
+    const skillsDir = path.join(getDataDir(), 'skills');
+
+    // Run the install as a standalone task so it can outlive the IPC call.
+    const task = (async () => {
       const result = await provider.install(name, source, skillsDir);
       const validation = validateSkill(result.dir);
-      logger.info(`skill:discovery:install done: ${result.name}`);
       return createSkill(getDb(), {
         name: result.name,
         sourcePath: result.dir,
         description: validation.description ?? null,
       });
-    } catch (e) {
-      logger.error('skill:discovery:install error:', e);
-      throw e;
+    })();
+
+    let timer: NodeJS.Timeout | undefined;
+    const foregroundDeadline = new Promise<'timeout'>((resolve) => {
+      timer = setTimeout(() => resolve('timeout'), SKILL_INSTALL_FOREGROUND_TIMEOUT_MS);
+    });
+
+    try {
+      const outcome = await Promise.race([
+        task
+          .then((skill) => ({ type: 'done' as const, skill }))
+          .catch((error) => ({ type: 'error' as const, error })),
+        foregroundDeadline.then(() => ({ type: 'timeout' as const })),
+      ]);
+
+      if (outcome.type === 'error') {
+        logger.error('skill:discovery:install error:', outcome.error);
+        throw outcome.error;
+      }
+      if (outcome.type === 'done') {
+        logger.info(`skill:discovery:install done: ${outcome.skill.name}`);
+        return outcome.skill;
+      }
+
+      logger.info(
+        `skill:discovery:install still running after ${SKILL_INSTALL_FOREGROUND_TIMEOUT_MS / 1000}s; continuing in background`,
+      );
+      task
+        .then((skill) => {
+          logger.info(`skill:discovery:install background done: ${skill.name}`);
+          if (!event.sender.isDestroyed()) {
+            event.sender.send('skill:discovery:install-complete', {
+              providerId,
+              requestedName: name,
+              skill,
+            });
+          }
+        })
+        .catch((error) => {
+          logger.error('skill:discovery:install background error:', error);
+          if (!event.sender.isDestroyed()) {
+            event.sender.send('skill:discovery:install-failed', {
+              providerId,
+              requestedName: name,
+              error: error instanceof Error ? error.message : String(error),
+            });
+          }
+        });
+      return { status: 'pending', name };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   });
 

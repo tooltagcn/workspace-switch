@@ -12,6 +12,9 @@ import {
   setTags,
   readSkillContent,
   saveSkillContent,
+  listSkillFiles,
+  readSkillFile,
+  writeSkillFile,
   importSkillFromLocal,
   importSkillFromGit,
   searchSkillsOnline,
@@ -131,28 +134,42 @@ export function registerSkill(program: Command): void {
 
   skill
     .command('content')
-    .description('View or edit SKILL.md content (universal skill format)')
+    .description('View or edit a skill file (SKILL.md by default)')
     .requiredOption('--id <id>', 'Skill ID')
-    .option('--file <path>', 'Write SKILL.md content from a file (omit to print current content)')
+    .option('--path <path>', 'File path inside the skill, e.g. scripts/run.sh', 'SKILL.md')
+    .option('--file <path>', 'Write content from a file (omit to print current content)')
     .action(async (options, cmd) => {
       const ctx = createContext(cmd);
       try {
+        const relPath = options.path as string;
+        const isSkillMd = relPath.toLowerCase() === 'skill.md';
+
         if (options.file) {
           const content = fs.readFileSync(path.resolve(options.file), 'utf-8');
-          const result = saveSkillContent(ctx.db, options.id, content, ctx.dataDir);
 
-          if (ctx.json) {
-            outputJson(result);
-            return;
-          }
-          if (!result.saved) {
-            for (const err of result.validation.errors) {
-              console.error(`  - ${err}`);
+          if (isSkillMd) {
+            const result = saveSkillContent(ctx.db, options.id, content, ctx.dataDir);
+
+            if (ctx.json) {
+              outputJson(result);
+              return;
             }
-            fail(`Validation failed, "${result.skill.name}" was not updated`);
+            if (!result.saved) {
+              for (const err of result.validation.errors) {
+                console.error(`  - ${err}`);
+              }
+              fail(`Validation failed, "${result.skill.name}" was not updated`);
+            }
+            success(`Skill "${result.skill.name}" content saved`);
+          } else {
+            const result = writeSkillFile(ctx.db, options.id, relPath, content, ctx.dataDir);
+            if (ctx.json) {
+              outputJson(result);
+              return;
+            }
+            success(`Skill file "${result.path}" ${result.created ? 'created' : 'updated'}`);
           }
-          success(`Skill "${result.skill.name}" content saved`);
-        } else {
+        } else if (isSkillMd) {
           const result = readSkillContent(ctx.db, options.id, ctx.dataDir);
           if (!result) fail(`Skill not found: ${options.id}`);
 
@@ -161,6 +178,37 @@ export function registerSkill(program: Command): void {
           } else {
             process.stdout.write(result!.content);
           }
+        } else {
+          const result = readSkillFile(ctx.db, options.id, relPath, ctx.dataDir);
+          if (ctx.json) {
+            outputJson(result);
+          } else if (result.binary) {
+            fail(`"${result.path}" is a binary file (${result.size} bytes)`);
+          } else {
+            process.stdout.write(result.content);
+          }
+        }
+      } finally {
+        cleanupContext(ctx);
+      }
+    });
+
+  skill
+    .command('files')
+    .description('List files and directories inside a skill')
+    .requiredOption('--id <id>', 'Skill ID')
+    .action(async (options, cmd) => {
+      const ctx = createContext(cmd);
+      try {
+        const files = listSkillFiles(ctx.db, options.id, ctx.dataDir);
+
+        if (ctx.json) {
+          outputJson(files);
+        } else {
+          outputTable(
+            ['Path', 'Type', 'Size'],
+            files.map((f) => [f.path, f.isDirectory ? 'dir' : 'file', f.isDirectory ? '-' : String(f.size)]),
+          );
         }
       } finally {
         cleanupContext(ctx);

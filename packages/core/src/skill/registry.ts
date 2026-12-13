@@ -8,6 +8,12 @@ export interface SkillSearchResult {
 
 export const SKILL_SEARCH_TIMEOUT_MS = 60_000;
 
+/** How long the UI waits before switching an install to background processing. */
+export const SKILL_INSTALL_FOREGROUND_TIMEOUT_MS = 5 * 60_000;
+
+/** Hard cap after which the underlying install process is killed. */
+export const SKILL_INSTALL_HARD_TIMEOUT_MS = 30 * 60_000;
+
 export async function searchSkillsOnline(query: string): Promise<SkillSearchResult[]> {
   if (!query || query.trim().length === 0) {
     throw new Error('Search query must not be empty');
@@ -231,7 +237,7 @@ export async function installSkillFromRegistry(
       'npx',
       ['--yes', 'skills', 'add', skillName, '--all', '-g', '-y'],
       {
-        timeout: 120_000,
+        timeout: SKILL_INSTALL_HARD_TIMEOUT_MS,
         env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
       },
     );
@@ -242,15 +248,24 @@ export async function installSkillFromRegistry(
       throw new Error('npx is not available. Install Node.js to use online skill install.');
     }
     if (isExecError(err) && err.killed) {
-      throw new Error('Skill install timed out after 120 seconds');
+      if (fs.existsSync(agentSkillsDir)) {
+        console.warn(
+          `[skill-install] npx timed out but files exist at ${agentSkillsDir}; importing existing files`,
+        );
+      } else {
+        throw new Error(
+          `Skill install timed out after ${SKILL_INSTALL_HARD_TIMEOUT_MS / 60_000} minutes`,
+        );
+      }
+    } else {
+      const detail =
+        err instanceof Error && 'stdout' in err
+          ? `\nstdout: ${(err as any).stdout}\nstderr: ${(err as any).stderr}`
+          : '';
+      throw new Error(
+        `Skill install failed: ${err instanceof Error ? err.message : String(err)}${detail}`,
+      );
     }
-    const detail =
-      err instanceof Error && 'stdout' in err
-        ? `\nstdout: ${(err as any).stdout}\nstderr: ${(err as any).stderr}`
-        : '';
-    throw new Error(
-      `Skill install failed: ${err instanceof Error ? err.message : String(err)}${detail}`,
-    );
   }
 
   if (!fs.existsSync(agentSkillsDir)) {

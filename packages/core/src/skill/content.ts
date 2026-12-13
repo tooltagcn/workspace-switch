@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { Skill } from './types.js';
 import { getSkill, updateSkill } from './manager.js';
+import { resolveSkillDir } from './files.js';
 import { validateSkillContent } from './validator.js';
 import type { ValidationResult } from './validator.js';
 
@@ -24,7 +25,7 @@ export interface SaveSkillContentResult {
  * (never from raw user input), so writes stay inside the trusted source.
  */
 function resolveSkillMdPath(skill: Skill, workspaceDir: string): string {
-  return path.join(workspaceDir, 'skills', skill.name, 'SKILL.md');
+  return path.join(resolveSkillDir(skill, workspaceDir), 'SKILL.md');
 }
 
 export function readSkillContent(

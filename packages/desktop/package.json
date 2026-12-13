@@ -10,6 +10,7 @@
     "appId": "com.workspaceswitch.desktop",
     "productName": "workspace-switch",
     "artifactName": "workspace-switch-${version}.${ext}",
+    "npmRebuild": false,
     "directories": {
       "output": "dist"
     },

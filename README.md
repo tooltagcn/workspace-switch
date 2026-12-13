@@ -177,6 +177,9 @@ packages/desktop/dist/
 └── builder-effective-config.yaml # 打包配置记录
 ```
 
+> 原生依赖 `better-sqlite3` / `keytar` 均为 N-API 预编译二进制，打包时**不需要** `electron-rebuild`（配置中 `npmRebuild: false`）。
+> 若遇到 ABI 相关报错，可手动执行 `pnpm --filter @ws/desktop rebuild:native` 后重新打包。
+
 #### 4. 安装
 
 - **DMG 方式**：双击 `packages/desktop/dist/workspace-switch-<version>.dmg`，将应用拖入 Applications 文件夹

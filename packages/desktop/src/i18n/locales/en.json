@@ -134,7 +134,8 @@
     "editSkill": "Edit Skill",
     "deleteSkill": "Delete Skill",
     "deleteConfirm": "Delete skill \"{{name}}\"?",
-    "deleteWarning": "This will also delete the skill folder from the workspace and applied agent symlinks. This cannot be undone.",
+    "deleteWarning": "Warning: this permanently deletes the physical files on disk (the skill directory and everything inside it), and removes symlinks from applied agents. This cannot be undone.",
+    "deletePath": "Physical path to be deleted: {{path}}",
     "deleteFailed": "Delete failed: {{error}}",
     "preview": "Preview",
     "skillMd": "SKILL.md Preview",
@@ -484,7 +485,7 @@
     "applySelected": "Apply",
     "unapplySelected": "Unapply",
     "deleteSelected": "Delete",
-    "confirmDelete": "Delete {{count}} skills? Skill folders and applied agent symlinks will also be removed.",
+    "confirmDelete": "Delete {{count}} skills? Physical folders on disk and applied agent symlinks will be permanently removed.",
     "confirmAction": "Confirm Action"
   },
   "project": {

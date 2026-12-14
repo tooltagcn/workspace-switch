@@ -1204,9 +1204,14 @@ export default function Skills() {
             <p className="text-sm text-gray-700 dark:text-gray-200 mb-2">
               {t('skill.deleteConfirm', { name: deleteTarget.name })}
             </p>
-            <p className="text-sm text-red-600 dark:text-red-400 mb-6">
+            <p className="text-sm text-red-600 dark:text-red-400 mb-3">
               {t('skill.deleteWarning')}
             </p>
+            {deleteTarget.sourcePath && (
+              <p className="text-xs font-mono text-gray-600 dark:text-gray-300 break-all bg-gray-100 dark:bg-gray-900 rounded p-2 mb-4">
+                {t('skill.deletePath', { path: deleteTarget.sourcePath })}
+              </p>
+            )}
             {deleteError && (
               <p className="text-sm text-red-600 dark:text-red-400 mb-4 break-all">{deleteError}</p>
             )}

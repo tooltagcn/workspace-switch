@@ -133,7 +133,9 @@
     "addSkill": "添加技能",
     "editSkill": "编辑技能",
     "deleteSkill": "删除技能",
-    "deleteConfirm": "确定要删除此技能吗？",
+    "deleteConfirm": "确定要删除技能「{{name}}」吗？",
+    "deleteWarning": "将同时删除主目录中的技能文件夹，以及已应用 Agent 中的符号链接，且无法恢复。",
+    "deleteFailed": "删除失败：{{error}}",
     "preview": "预览",
     "skillMd": "SKILL.md 预览",
     "appliedTo": "已应用于",
@@ -482,7 +484,7 @@
     "applySelected": "应用",
     "unapplySelected": "取消应用",
     "deleteSelected": "删除",
-    "confirmDelete": "删除 {{count}} 项？",
+    "confirmDelete": "删除 {{count}} 个技能？将同时删除主目录文件夹与已应用 Agent 的符号链接。",
     "confirmAction": "确认操作"
   },
   "project": {

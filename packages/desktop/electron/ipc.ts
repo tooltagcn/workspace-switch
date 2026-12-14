@@ -196,7 +196,14 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('skill:get', (_event, id: string) => getSkill(getDb(), id));
   ipcMain.handle('skill:create', (_event, data) => createSkill(getDb(), data));
   ipcMain.handle('skill:update', (_event, id: string, data) => updateSkill(getDb(), id, data));
-  ipcMain.handle('skill:delete', (_event, id: string) => deleteSkill(getDb(), id));
+  ipcMain.handle('skill:delete', (_event, id: string) => {
+    try {
+      return deleteSkill(getDb(), id, getDataDir());
+    } catch (e) {
+      logger.error('skill:delete error:', e);
+      throw e;
+    }
+  });
   ipcMain.handle('skill:addTag', (_event, skillId: string, tag: string) => addSkillTag(getDb(), skillId, tag));
   ipcMain.handle('skill:removeTag', (_event, skillId: string, tag: string) => removeSkillTag(getDb(), skillId, tag));
 

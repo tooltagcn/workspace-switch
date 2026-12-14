@@ -829,6 +829,9 @@ export default function Skills() {
   const [selectedAgentId, setSelectedAgentId] = useState<string>('');
   const [bulkSelected, setBulkSelected] = useState<Set<string>>(new Set());
   const [showBulkConfirm, setShowBulkConfirm] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<Skill | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [bulkAction, setBulkAction] = useState<'tag' | 'apply' | 'unapply' | 'delete' | null>(null);
   const [bulkApplyResources, setBulkApplyResources] = useState<ApplyResource[] | null>(null);
   const [bulkUnapplyResources, setBulkUnapplyResources] = useState<ApplyResource[] | null>(null);
@@ -866,6 +869,29 @@ export default function Skills() {
       setBulkUnapplyResources(mapped);
     } else {
       setShowBulkConfirm(true);
+    }
+  };
+
+  const confirmSingleDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteSkill(deleteTarget.id);
+      if (selectedSkill?.id === deleteTarget.id) setSelectedSkill(null);
+      setBulkSelected((prev) => {
+        const next = new Set(prev);
+        next.delete(deleteTarget.id);
+        return next;
+      });
+      setDeleteTarget(null);
+      await fetchSkills();
+    } catch (err) {
+      setDeleteError(
+        t('skill.deleteFailed', { error: err instanceof Error ? err.message : String(err) }),
+      );
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -1058,10 +1084,8 @@ export default function Skills() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (confirm(t('skill.deleteConfirm'))) {
-                            deleteSkill(skill.id);
-                            if (selectedSkill?.id === skill.id) setSelectedSkill(null);
-                          }
+                          setDeleteError(null);
+                          setDeleteTarget(skill);
                         }}
                         className="text-sm text-red-600 dark:text-red-400 hover:text-red-800"
                       >
@@ -1167,6 +1191,42 @@ export default function Skills() {
                 className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
               >
                 {t('common.confirm')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-[420px]">
+            <h3 className="text-lg font-semibold mb-4">{t('skill.deleteSkill')}</h3>
+            <p className="text-sm text-gray-700 dark:text-gray-200 mb-2">
+              {t('skill.deleteConfirm', { name: deleteTarget.name })}
+            </p>
+            <p className="text-sm text-red-600 dark:text-red-400 mb-6">
+              {t('skill.deleteWarning')}
+            </p>
+            {deleteError && (
+              <p className="text-sm text-red-600 dark:text-red-400 mb-4 break-all">{deleteError}</p>
+            )}
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteError(null);
+                }}
+                disabled={deleting}
+                className="px-4 py-2 text-gray-600 dark:text-gray-300 hover:text-gray-800 disabled:opacity-50"
+              >
+                {t('common.cancel')}
+              </button>
+              <button
+                onClick={confirmSingleDelete}
+                disabled={deleting}
+                className="px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50"
+              >
+                {deleting ? t('common.loading') : t('common.delete')}
               </button>
             </div>
           </div>

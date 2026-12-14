@@ -225,7 +225,7 @@ export function registerSkill(program: Command): void {
         const existing = getSkill(ctx.db, options.id);
         if (!existing) fail(`Skill not found: ${options.id}`);
 
-        deleteSkill(ctx.db, options.id);
+        deleteSkill(ctx.db, options.id, ctx.dataDir);
 
         if (ctx.json) {
           outputJson({ success: true, id: options.id });

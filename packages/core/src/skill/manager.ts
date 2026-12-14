@@ -136,11 +136,71 @@ export function updateSkill(
   return getSkill(db, id)!;
 }
 
-export function deleteSkill(db: Database.Database, id: string): boolean {
+function isValidSkillName(name: string): boolean {
+  return (
+    name.length > 0 && name !== '.' && name !== '..' && !name.includes('/') && !name.includes('\\')
+  );
+}
+
+function removeIfSymlink(targetPath: string): void {
+  try {
+    if (fs.lstatSync(targetPath).isSymbolicLink()) {
+      fs.unlinkSync(targetPath);
+    }
+  } catch {
+    // Missing or already-removed link — nothing to clean up.
+  }
+}
+
+/**
+ * Deletes a skill row and its tag/apply associations.
+ * When `dataDir` is provided, also removes the skill directory under
+ * `<dataDir>/skills/<name>` and the symlinks created in applied agents /
+ * projects, so the skill can be re-imported without a stale folder conflict.
+ */
+export function deleteSkill(db: Database.Database, id: string, dataDir?: string): boolean {
   const skill = getSkill(db, id);
   if (!skill) return false;
 
+  if (dataDir) {
+    if (!isValidSkillName(skill.name)) {
+      throw new Error(`Invalid skill name: "${skill.name}"`);
+    }
+
+    const agentLinks = db
+      .prepare(
+        `SELECT a.user_root, a.skill_dir
+         FROM resource_agent ra
+         JOIN agent a ON a.id = ra.agent_id
+         WHERE ra.resource_type = 'skill' AND ra.resource_id = ?`,
+      )
+      .all(id) as Array<{ user_root: string | null; skill_dir: string | null }>;
+    for (const agent of agentLinks) {
+      if (!agent.user_root || !agent.skill_dir) continue;
+      removeIfSymlink(path.join(agent.user_root, agent.skill_dir, skill.name));
+    }
+
+    const projectLinks = db
+      .prepare(
+        `SELECT target_path FROM project_resource_agent
+         WHERE resource_type = 'skill' AND resource_id = ?`,
+      )
+      .all(id) as Array<{ target_path: string | null }>;
+    for (const link of projectLinks) {
+      if (link.target_path) removeIfSymlink(link.target_path);
+    }
+
+    const skillDir = path.join(dataDir, 'skills', skill.name);
+    if (fs.existsSync(skillDir)) {
+      fs.rmSync(skillDir, { recursive: true, force: true });
+    }
+  }
+
   db.prepare("DELETE FROM resource_tag WHERE resource_type = 'skill' AND resource_id = ?").run(id);
+  db.prepare("DELETE FROM resource_agent WHERE resource_type = 'skill' AND resource_id = ?").run(id);
+  db.prepare(
+    "DELETE FROM project_resource_agent WHERE resource_type = 'skill' AND resource_id = ?",
+  ).run(id);
   db.prepare('DELETE FROM skill WHERE id = ?').run(id);
   return true;
 }

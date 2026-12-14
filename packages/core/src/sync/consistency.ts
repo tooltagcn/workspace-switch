@@ -129,7 +129,7 @@ export function fixSkillConsistency(
       }
       result.synced.push(item.name);
     } else if (item.action === 'delete' && item.location === 'database' && item.id) {
-      deleteSkill(db, item.id);
+      deleteSkill(db, item.id, dataDir);
       result.deleted.push(item.name);
     }
   }

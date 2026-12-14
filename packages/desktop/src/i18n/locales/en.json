@@ -133,7 +133,9 @@
     "addSkill": "Add Skill",
     "editSkill": "Edit Skill",
     "deleteSkill": "Delete Skill",
-    "deleteConfirm": "Are you sure you want to delete this skill?",
+    "deleteConfirm": "Delete skill \"{{name}}\"?",
+    "deleteWarning": "This will also delete the skill folder from the workspace and applied agent symlinks. This cannot be undone.",
+    "deleteFailed": "Delete failed: {{error}}",
     "preview": "Preview",
     "skillMd": "SKILL.md Preview",
     "appliedTo": "Applied To",
@@ -482,7 +484,7 @@
     "applySelected": "Apply",
     "unapplySelected": "Unapply",
     "deleteSelected": "Delete",
-    "confirmDelete": "Delete {{count}} items?",
+    "confirmDelete": "Delete {{count}} skills? Skill folders and applied agent symlinks will also be removed.",
     "confirmAction": "Confirm Action"
   },
   "project": {

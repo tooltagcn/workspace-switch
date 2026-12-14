@@ -1,4 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import Database from 'better-sqlite3';
 import { migrate } from '../db/migrate.js';
 import { createAgent } from '../agent/registry.js';
@@ -69,6 +72,45 @@ describe('Skill CRUD', () => {
 
   it('returns false when deleting non-existent skill', () => {
     expect(deleteSkill(db, 'nonexistent')).toBe(false);
+  });
+
+  it('removes the skill directory and applied agent symlinks when dataDir is provided', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ws-skill-delete-'));
+    try {
+      const dataDir = path.join(tmpDir, 'data');
+      const skillDir = path.join(dataDir, 'skills', 'temp');
+      fs.mkdirSync(skillDir, { recursive: true });
+      fs.writeFileSync(path.join(skillDir, 'SKILL.md'), '# temp');
+
+      const agentRoot = path.join(tmpDir, 'agent');
+      const agentSkillsDir = path.join(agentRoot, 'skills');
+      fs.mkdirSync(agentSkillsDir, { recursive: true });
+      const agent = createAgent(db, {
+        id: 'claude',
+        name: 'Claude',
+        configDirName: '.claude',
+        userRoot: agentRoot,
+        skillDir: 'skills',
+      });
+      const linkPath = path.join(agentSkillsDir, 'temp');
+      fs.symlinkSync(skillDir, linkPath);
+
+      const skill = createSkill(db, { name: 'temp', sourcePath: skillDir });
+      db.prepare(
+        "INSERT INTO resource_agent (resource_type, resource_id, agent_id, symlinked) VALUES ('skill', ?, ?, 1)",
+      ).run(skill.id, agent.id);
+
+      expect(deleteSkill(db, skill.id, dataDir)).toBe(true);
+      expect(fs.existsSync(skillDir)).toBe(false);
+      expect(fs.lstatSync(linkPath, { throwIfNoEntry: false })).toBeUndefined();
+      expect(getSkill(db, skill.id)).toBeNull();
+      const linkRow = db
+        .prepare("SELECT 1 FROM resource_agent WHERE resource_type = 'skill' AND resource_id = ?")
+        .get(skill.id);
+      expect(linkRow).toBeUndefined();
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 
   it('supports custom id', () => {

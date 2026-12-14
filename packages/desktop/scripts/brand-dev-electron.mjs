@@ -17,9 +17,11 @@ import { fileURLToPath } from 'node:url';
 const APP_NAME = 'Workspace Switch';
 const require = createRequire(import.meta.url);
 
+const devEnv = { ...process.env, WS_DEV: '1' };
+
 if (process.platform !== 'darwin') {
   const electronBinary = require('electron');
-  const child = spawn(electronBinary, process.argv.slice(2), { stdio: 'inherit' });
+  const child = spawn(electronBinary, process.argv.slice(2), { stdio: 'inherit', env: devEnv });
   child.on('exit', (code, signal) => {
     if (signal) process.kill(process.pid, signal);
     else process.exit(code ?? 0);
@@ -82,7 +84,7 @@ if (process.platform !== 'darwin') {
   fs.renameSync(tmpPlist, plistPath);
 
   const devBinary = path.join(macosDir, APP_NAME);
-  const child = spawn(devBinary, process.argv.slice(2), { stdio: 'inherit' });
+  const child = spawn(devBinary, process.argv.slice(2), { stdio: 'inherit', env: devEnv });
   child.on('exit', (code, signal) => {
     if (signal) process.kill(process.pid, signal);
     else process.exit(code ?? 0);

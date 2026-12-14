@@ -6,7 +6,9 @@ import { registerIpcHandlers, cleanupIpc } from './ipc.js';
 import { initLogger, logger } from '@ws/core';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const isDev = !app.isPackaged;
+// WS_DEV is set by the dev launcher (scripts/brand-dev-electron.mjs) so dev mode
+// is still detected when running from the renamed dev app bundle.
+const isDev = process.env.WS_DEV === '1' || !app.isPackaged;
 
 // Electron 自身的应用名（影响 About 面板、对话框、app.getName() 等）。
 // macOS 菜单栏 / Dock 的原生名称来自 Electron.app 的 Info.plist，

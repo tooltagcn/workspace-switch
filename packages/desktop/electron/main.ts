@@ -8,6 +8,15 @@ import { initLogger, logger } from '@ws/core';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isDev = !app.isPackaged;
 
+// Electron 自身的应用名（影响 About 面板、对话框、app.getName() 等）。
+// macOS 菜单栏 / Dock 的原生名称来自 Electron.app 的 Info.plist，
+// 开发模式由 scripts/brand-dev-electron.mjs 在启动前同步。
+app.setName('Workspace Switch');
+app.setAboutPanelOptions({
+  applicationName: 'Workspace Switch',
+  applicationVersion: app.getVersion(),
+});
+
 function createWindow(): void {
   const win = new BrowserWindow({
     width: 1440,

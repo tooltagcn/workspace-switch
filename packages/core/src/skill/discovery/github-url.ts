@@ -1,45 +1,53 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import type { SkillProvider, SkillSearchResult } from './types.js';
-import { importSkillFromGit, normalizeGitUrl } from '../import.js';
+import { importSkillFromGit, normalizeGitUrl, parseGitHubUrl, parseGitSource } from '../import.js';
 
-function parseGitHubUrl(input: string): { owner: string; repo: string } | null {
-  const trimmed = input.trim();
-
-  const fullMatch = trimmed.match(
-    /^https?:\/\/github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?\/?$/,
-  );
-  if (fullMatch) {
-    return { owner: fullMatch[1], repo: fullMatch[2] };
-  }
-
-  const shortMatch = trimmed.match(/^([\w.-]+)\/([\w.-]+)$/);
-  if (shortMatch) {
-    return { owner: shortMatch[1], repo: shortMatch[2] };
-  }
-
-  return null;
+function lastSegment(pathname: string): string {
+  const segments = pathname.split('/').filter(Boolean);
+  return segments[segments.length - 1] ?? '';
 }
 
 export class GitHubUrlProvider implements SkillProvider {
   readonly id = 'github-url';
   readonly name = 'GitHub URL';
-  readonly description = 'Install a skill from a GitHub repository URL';
-  readonly inputPlaceholder = 'Paste GitHub URL (e.g. owner/repo)';
+  readonly description =
+    'Install a skill from a GitHub repository, or from a specific skill folder inside a multi-skill repository';
+  readonly inputPlaceholder = 'GitHub URL (e.g. owner/repo or .../tree/main/skills/my-skill)';
 
   async search(query: string): Promise<SkillSearchResult[]> {
     const parsed = parseGitHubUrl(query);
     if (!parsed) return [];
 
-    const gitUrl = normalizeGitUrl(query.trim());
+    const name = parsed.subdir ? lastSegment(parsed.subdir) : parsed.repo;
+    const repoLabel = `${parsed.owner}/${parsed.repo}`;
+    const description = parsed.subdir
+      ? `${repoLabel} › ${parsed.subdir}${parsed.ref ? ` (${parsed.ref})` : ''}`
+      : repoLabel;
+
     return [
       {
-        name: parsed.repo,
-        description: `${parsed.owner}/${parsed.repo}`,
-        source: gitUrl,
+        name,
+        description,
+        source: query.trim().startsWith('http') ? query.trim() : normalizeGitUrl(query.trim()),
       },
     ];
   }
 
   async install(name: string, source: string, skillsDir: string) {
-    return importSkillFromGit(source, name, { skillsDir });
+    const result = await importSkillFromGit(source, name, { skillsDir });
+
+    if (!fs.existsSync(path.join(result.dir, 'SKILL.md'))) {
+      fs.rmSync(result.dir, { recursive: true, force: true });
+      const parsed = parseGitSource(source);
+      throw new Error(
+        parsed.subdir
+          ? `The folder "${parsed.subdir}" inside ${parsed.gitUrl} has no SKILL.md and is not a skill.`
+          : `${parsed.gitUrl} has no SKILL.md at the repository root. If this repository contains multiple skills, ` +
+              'paste the URL of a specific skill folder instead, e.g. https://github.com/owner/repo/tree/main/skills/my-skill',
+      );
+    }
+
+    return result;
   }
 }

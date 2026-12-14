@@ -44,8 +44,14 @@ export type { CreateManualSkillOptions, ManualSkillResult } from './skill/manage
 export type { SkillApplyState, SkillApplyCell, SkillApplyRow, SkillApplyScanResult } from './skill/apply-status.js';
 export { scanSkillApplyStatus } from './skill/apply-status.js';
 
-export type { ImportOptions, ImportResult, OnDuplicate } from './skill/import.js';
-export { importSkillFromLocal, importSkillFromGit, normalizeGitUrl } from './skill/import.js';
+export type { ImportOptions, ImportResult, OnDuplicate, GitHubPath, GitSource } from './skill/import.js';
+export {
+  importSkillFromLocal,
+  importSkillFromGit,
+  normalizeGitUrl,
+  parseGitHubUrl,
+  parseGitSource,
+} from './skill/import.js';
 
 export { importSkillFromArchive } from './skill/archive.js';
 

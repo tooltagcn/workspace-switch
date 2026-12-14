@@ -382,6 +382,9 @@ WS 支持 **4 类来源**，用户可按习惯选用；GUI 顶部以"标签页 /
 
 ##### A. 本地 / 远程源码导入（P0）
 - 来源：本地目录、Git 仓库 URL、GitHub `owner/repo` 简写、GitLab URL
+- **多 Skill 仓库**：GitHub 仓库通常一个仓库包含多个 Skill，支持粘贴具体 Skill 目录的地址（如 `https://github.com/owner/repo/tree/main/skills/my-skill` 或该目录下的 `blob/.../SKILL.md`），只安装该目录，而不是整仓
+  - 解析出 `owner` / `repo` / `ref`（分支或 tag）/ `subdir`，clone 后仅把 `subdir` 复制到 `<name>/`
+  - 粘贴仓库根地址时，若根目录没有 `SKILL.md`，提示用户改用具体 Skill 目录地址，不落地半成品
 - 流程：选择来源 → clone / 复制到 `~/.workspace_switch/skills/<name>/` → 校验 SKILL.md → 写入元数据
 - 校验规则：必须含 `SKILL.md`（或对应 Agent 的等价文件），描述不能为空
 - 重复导入：检测主目录是否已存在同名 Skill，给出去重 / 覆盖 / 重命名选项

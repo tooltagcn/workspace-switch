@@ -47,11 +47,11 @@
     }
   },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "node ../../scripts/clean-stale-node-modules.mjs && vite",
+    "build": "node ../../scripts/clean-stale-node-modules.mjs && tsc -b && vite build",
     "preview": "vite preview",
-    "electron:dev": "concurrently \"vite\" \"wait-on http://localhost:5173 && tsc -b && cp electron/preload.cjs dist/electron/preload.cjs && node scripts/brand-dev-electron.mjs .\"",
-    "electron:build": "pnpm --filter @ws/core build && tsc -b && vite build && node -e \"require('fs').copyFileSync('electron/preload.cjs','dist/electron/preload.cjs')\" && electron-builder",
+    "electron:dev": "node ../../scripts/clean-stale-node-modules.mjs && concurrently \"vite\" \"wait-on http://localhost:5173 && tsc -b && cp electron/preload.cjs dist/electron/preload.cjs && node scripts/brand-dev-electron.mjs .\"",
+    "electron:build": "node ../../scripts/clean-stale-node-modules.mjs && pnpm --filter @ws/core build && tsc -b && vite build && node -e \"require('fs').copyFileSync('electron/preload.cjs','dist/electron/preload.cjs')\" && electron-builder",
     "rebuild:native": "electron-rebuild -f -w better-sqlite3 -w keytar",
     "typecheck": "tsc -b"
   },

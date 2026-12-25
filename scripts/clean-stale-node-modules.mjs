@@ -69,6 +69,44 @@ function removeSymlink(target) {
   }
 }
 
+/**
+ * 旧布局或跨平台 shim 可能在 .bin 下留下普通文件（如 shell / cmd / ps1 包装脚本），
+ * 里面写死了指向已被移除的本地 node_modules/<pkg> 的路径。这里解析这些目标路径，
+ * 若脚本中引用的本地目标全部不存在则视为失效 shim 并清理。
+ */
+function isStaleBinShim(file, binDir) {
+  let content;
+  try {
+    content = fs.readFileSync(file, 'utf8');
+  } catch {
+    return false;
+  }
+  if (!content || content.includes('\0')) return false;
+
+  const candidates = new Set();
+  // POSIX shell shim：$basedir/../pkg/... 或 ./../pkg/...
+  const relativePathRe = /(?:\.\.\/|\.\.\\)[A-Za-z0-9_@.\-/\\]+/g;
+  for (const match of content.matchAll(relativePathRe)) {
+    candidates.add(path.resolve(binDir, match[0].replace(/\\/g, '/')));
+  }
+  // Windows cmd / ps1 shim：%~dp0\..\pkg\... 已包含在 relativePathRe 中；这里再解析绝对路径
+  const absolutePathRe = /(?:\/(?:[^\s"'`()/]+\/)*node_modules\/[^\s"'`()]+)/g;
+  for (const match of content.matchAll(absolutePathRe)) {
+    candidates.add(match[0]);
+  }
+
+  if (candidates.size === 0) return false;
+  for (const candidate of candidates) {
+    try {
+      fs.statSync(candidate);
+      return false;
+    } catch {
+      // 候选目标不存在，继续检查其他候选路径
+    }
+  }
+  return true;
+}
+
 function scanNodeModulesDir(dir, depth = 0) {
   let entries;
   try {
@@ -78,11 +116,21 @@ function scanNodeModulesDir(dir, depth = 0) {
   }
 
   let removed = 0;
+  const isBinDir = depth >= 1 && path.basename(dir) === '.bin';
   for (const entry of entries) {
     const target = path.join(dir, entry.name);
     if (isBrokenSymlink(target)) {
       removeSymlink(target);
       removed++;
+      continue;
+    }
+    if (isBinDir && entry.isFile() && isStaleBinShim(target, dir)) {
+      try {
+        fs.unlinkSync(target);
+        removed++;
+      } catch {
+        // 忽略删除失败
+      }
       continue;
     }
     // 只检查 .bin 与 @scope 这一层，不深入真实包目录，避免扫描整个 node_modules
@@ -101,5 +149,5 @@ for (const dir of collectNodeModulesDirs()) {
 }
 
 if (removed > 0) {
-  console.log(`[clean-stale-node-modules] 已清理 ${removed} 个悬空软链接`);
+  console.log(`[clean-stale-node-modules] 已清理 ${removed} 个失效的 node_modules 入口`);
 }

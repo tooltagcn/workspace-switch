@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProjectStore } from '../../stores/projectStore.js';
 
@@ -23,25 +23,41 @@ export default function ProjectReverseScan() {
   const [tab, setTab] = useState<'skill' | 'mcp'>('skill');
   const [items, setItems] = useState<ScanItem[]>([]);
   const [scanning, setScanning] = useState(false);
+  const [scanned, setScanned] = useState(false);
   const [importing, setImporting] = useState(false);
   const [result, setResult] = useState<string | null>(null);
 
-  if (!selectedProject) return null;
+  const projectId = selectedProject?.id;
 
   const runScan = async () => {
+    if (!projectId) return;
     setScanning(true);
     setResult(null);
+    setScanned(false);
     try {
-      const scanned = tab === 'skill'
-        ? await scanSkills(selectedProject.id)
-        : await scanMcps(selectedProject.id);
-      setItems(scanned as ScanItem[]);
+      const scannedItems = tab === 'skill'
+        ? await scanSkills(projectId)
+        : await scanMcps(projectId);
+      setItems(scannedItems as ScanItem[]);
+      setScanned(true);
     } catch (err) {
       setResult(String(err));
     } finally {
       setScanning(false);
     }
   };
+
+  // Automatically recognize project-local skills/MCPs whenever a project is
+  // opened or the scan tab changes.
+  useEffect(() => {
+    if (!projectId) return;
+    setItems([]);
+    setResult(null);
+    setScanned(false);
+    void runScan();
+  }, [projectId, tab]);
+
+  if (!selectedProject) return null;
 
   const runImport = async () => {
     const toImport = items.filter((i) => i.classification !== 'synced');
@@ -76,13 +92,13 @@ export default function ProjectReverseScan() {
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 uppercase tracking-wide">{t('project.reverseScan.title')}</h3>
         <div className="flex gap-1">
           <button
-            onClick={() => { setTab('skill'); setItems([]); setResult(null); }}
+            onClick={() => setTab('skill')}
             className={`px-3 py-1 text-sm rounded-lg ${tab === 'skill' ? 'bg-blue-500 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100'}`}
           >
             {t('nav.skills')}
           </button>
           <button
-            onClick={() => { setTab('mcp'); setItems([]); setResult(null); }}
+            onClick={() => setTab('mcp')}
             className={`px-3 py-1 text-sm rounded-lg ${tab === 'mcp' ? 'bg-blue-500 text-white' : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100'}`}
           >
             {t('nav.mcps')}
@@ -110,6 +126,10 @@ export default function ProjectReverseScan() {
       </div>
 
       {result && <div className="text-sm text-gray-600 dark:text-gray-300">{result}</div>}
+
+      {scanned && !scanning && items.length === 0 && (
+        <div className="text-sm text-gray-500 dark:text-gray-400">{t('project.reverseScan.noResults')}</div>
+      )}
 
       {items.length > 0 && (
         <ul className="space-y-1 max-h-60 overflow-y-auto">

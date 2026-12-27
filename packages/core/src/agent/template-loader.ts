@@ -24,6 +24,7 @@ const TEMPLATE_FILES = [
   'pi.json',
   'trae.json',
   'trae-cn.json',
+  'grok.json',
 ];
 
 let cachedTemplates: AgentTemplate[] | null = null;

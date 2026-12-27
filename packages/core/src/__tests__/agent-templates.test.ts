@@ -7,9 +7,9 @@ import { initBuiltinAgents } from '../agent/init-builtins.js';
 import { listAgents, getAgent, updateAgent } from '../agent/registry.js';
 
 describe('Agent templates', () => {
-  it('loads 20 built-in templates', () => {
+  it('loads 21 built-in templates', () => {
     const templates = loadTemplates();
-    expect(templates).toHaveLength(20);
+    expect(templates).toHaveLength(21);
     const ids = templates.map((t) => t.id).sort();
     expect(ids).toEqual([
       'aider',
@@ -21,6 +21,7 @@ describe('Agent templates', () => {
       'droid',
       'factory',
       'gemini-cli',
+      'grok',
       'hermes',
       'kimi',
       'kiro-cli',
@@ -33,6 +34,18 @@ describe('Agent templates', () => {
       'trae',
       'trae-cn',
     ]);
+  });
+
+  it('grok uses ~/.grok with config.toml and skills', () => {
+    const t = getTemplate('grok');
+    expect(t).toBeDefined();
+    expect(t!.name).toBe('Grok Build');
+    expect(t!.configDirName).toBe('.grok');
+    expect(t!.mcpFile).toBe('config.toml');
+    expect(t!.mcpField).toBe('mcp_servers');
+    expect(t!.skillDir).toBe('skills');
+    expect(t!.targetFormat).toBe('toml-table');
+    expect(t!.entryFormat?.envTransform).toBe('${VAR}');
   });
 
   it('gets template by id', () => {
@@ -109,10 +122,10 @@ describe('initBuiltinAgents', () => {
     db.close();
   });
 
-  it('creates all 20 builtin agents', () => {
+  it('creates all 21 builtin agents', () => {
     initBuiltinAgents(db, '/Users/test');
     const agents = listAgents(db);
-    expect(agents).toHaveLength(20);
+    expect(agents).toHaveLength(21);
     for (const a of agents) {
       expect(a.builtin).toBe(true);
     }
@@ -129,7 +142,7 @@ describe('initBuiltinAgents', () => {
     initBuiltinAgents(db, '/Users/test');
     initBuiltinAgents(db, '/Users/test');
     const agents = listAgents(db);
-    expect(agents).toHaveLength(20);
+    expect(agents).toHaveLength(21);
   });
 
   it('preserves user-customized builtin fields on re-init', () => {

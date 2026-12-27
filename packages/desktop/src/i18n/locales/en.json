@@ -10,7 +10,14 @@
     "mcps": "MCP Servers",
     "providers": "Providers",
     "projects": "Projects",
+    "tools": "Tools",
     "settings": "Settings"
+  },
+  "layout": {
+    "hideSidebar": "Hide sidebar",
+    "showSidebar": "Show sidebar",
+    "hideHeader": "Hide top bar",
+    "showHeader": "Show top bar"
   },
   "common": {
     "save": "Save",
@@ -470,6 +477,70 @@
     "debugDesc": "Enable verbose debug logging",
     "logFilePath": "Log File Path"
   },
+  "tools": {
+    "title": "Tools",
+    "subtitle": "Small tools for everyday development. More tools will be added over time.",
+    "tabsLabel": "Tool switcher",
+    "tooltag": {
+      "title": "ToolTag Online Tools",
+      "description": "Embedded tooltag.cn website",
+      "heading": "ToolTag Online Tools",
+      "reload": "Reload",
+      "openExternal": "Open in Browser",
+      "iframeTitle": "ToolTag Online Tools",
+      "openFailed": "Failed to open browser: {{error}}"
+    },
+    "port": {
+      "title": "Port Occupancy",
+      "description": "Find and kill processes using a local port, with copyable commands for macOS, Linux, and Windows.",
+      "heading": "Port Occupancy",
+      "portLabel": "Port",
+      "portPlaceholder": "e.g. 3000",
+      "query": "Check",
+      "querying": "Checking...",
+      "clear": "Clear",
+      "invalidPort": "Port must be an integer between 1 and 65535.",
+      "emptyHint": "Enter a port number to find which local process is using it.",
+      "notOccupied": "Port {{port}} is not occupied on this machine.",
+      "occupied": "Port {{port}} is used by {{count}} process(es).",
+      "pid": "PID",
+      "user": "User",
+      "address": "Listening address",
+      "kill": "Kill Process",
+      "protected": "Current app",
+      "lookupError": "Operation failed: {{error}}",
+      "killSuccess": "Sent {{signal}} to process {{pid}}",
+      "confirmTitle": "Kill process {{pid}}",
+      "confirmDesc": "Choose how to stop this process:",
+      "confirmGraceful": "Send SIGTERM (graceful termination)",
+      "confirmForce": "Send SIGKILL (forced termination, cannot be caught)",
+      "cancel": "Cancel",
+      "terminate": "Terminate",
+      "forceKill": "Force Kill",
+      "killing": "Processing...",
+      "commandLabel": "Command",
+      "commands": {
+        "title": "Terminal Commands",
+        "description": "Copyable commands for checking and freeing port {{port}}.",
+        "osLabel": "Operating system",
+        "macos": "macOS",
+        "linux": "Linux",
+        "windows": "Windows",
+        "check": "Check occupancy",
+        "kill": "Kill process",
+        "checkPowerShell": "Check occupancy (PowerShell)",
+        "killPowerShell": "Kill process (PowerShell)",
+        "checkCmd": "Check occupancy (CMD)",
+        "killCmd": "Kill process by PID (CMD)",
+        "copy": "Copy",
+        "copied": "Copied",
+        "copyFailed": "Copy failed: {{error}}",
+        "hint": "For the CMD command, replace <PID> with the process ID shown by the check command."
+      }
+    },
+    "hideHeader": "Hide tools header",
+    "showHeader": "Show tools header"
+  },
   "search": {
     "title": "Global Search",
     "placeholder": "Search agents, skills, MCPs...",
@@ -496,6 +567,7 @@
     "noProjects": "No projects found. Add one to get started.",
     "deleteConfirm": "Delete project \"{{name}}\"? The directory will not be removed.",
     "path": "Project Path",
+    "browse": "Browse",
     "pathRequired": "Path is required",
     "nameOptional": "Name (optional, defaults to last path segment)",
     "agents": "Agents",
@@ -510,6 +582,10 @@
     "noSkills": "No skills applied to this project",
     "appliedTo": "Applied To",
     "rename": "Rename",
+    "copyPath": "Copy path",
+    "copied": "Copied",
+    "openTerminal": "Open in Terminal",
+    "openTerminalFailed": "Failed to open terminal",
     "searchSkills": "Search skills...",
     "brokenSymlink": "Symlink target not found",
     "showMore": "Show {{count}} more",
@@ -522,13 +598,14 @@
     "availableMcps": "Available MCP Servers",
     "reverseScan": {
       "title": "Reverse Scan",
-      "hint": "Scan skills / MCPs configured directly under this project's agent directories and import them into the Master Workspace config for centralized management.",
-      "scan": "Scan",
+      "hint": "Automatically detected skills / MCPs configured directly under this project's agent directories. You can import them into the Master Workspace config for centralized management.",
+      "scan": "Rescan",
       "scanning": "Scanning...",
       "importing": "Importing...",
       "import": "Import ({{count}})",
       "imported": "Imported {{count}} item(s) into the Master Workspace config.",
-      "allSynced": "All scanned config is already synced to the Master Workspace."
+      "allSynced": "All scanned config is already synced to the Master Workspace.",
+      "noResults": "No locally configured skills / MCPs were detected in this project."
     }
   }
 }

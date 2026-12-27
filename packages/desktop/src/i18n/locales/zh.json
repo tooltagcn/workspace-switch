@@ -10,7 +10,14 @@
     "mcps": "MCP 服务器",
     "providers": "提供商",
     "projects": "项目",
+    "tools": "工具箱",
     "settings": "设置"
+  },
+  "layout": {
+    "hideSidebar": "隐藏侧边栏",
+    "showSidebar": "显示侧边栏",
+    "hideHeader": "隐藏顶部栏",
+    "showHeader": "显示顶部栏"
   },
   "common": {
     "save": "保存",
@@ -470,6 +477,70 @@
     "debugDesc": "启用详细调试日志",
     "logFilePath": "日志文件路径"
   },
+  "tools": {
+    "title": "工具箱",
+    "subtitle": "面向开发者的常用小工具，后续会持续增加。",
+    "tabsLabel": "工具切换",
+    "tooltag": {
+      "title": "ToolTag 在线工具",
+      "description": "内嵌 tooltag.cn 网站",
+      "heading": "ToolTag 在线工具",
+      "reload": "重新加载",
+      "openExternal": "在浏览器中打开",
+      "iframeTitle": "ToolTag 在线工具",
+      "openFailed": "打开浏览器失败：{{error}}"
+    },
+    "port": {
+      "title": "端口占用排查",
+      "description": "查找本机占用指定端口的进程，一键结束并复制 macOS / Linux / Windows 终端命令。",
+      "heading": "端口占用排查",
+      "portLabel": "端口号",
+      "portPlaceholder": "例如 3000",
+      "query": "查询占用",
+      "querying": "查询中...",
+      "clear": "清空",
+      "invalidPort": "端口号必须是 1 到 65535 之间的整数。",
+      "emptyHint": "输入端口号，查询本机占用该端口的进程。",
+      "notOccupied": "端口 {{port}} 未被占用。",
+      "occupied": "端口 {{port}} 被 {{count}} 个进程占用。",
+      "pid": "PID",
+      "user": "用户",
+      "address": "监听地址",
+      "kill": "结束进程",
+      "protected": "当前应用",
+      "lookupError": "操作失败：{{error}}",
+      "killSuccess": "已向进程 {{pid}} 发送 {{signal}}",
+      "confirmTitle": "结束进程 {{pid}}",
+      "confirmDesc": "请选择结束该进程的方式：",
+      "confirmGraceful": "发送 SIGTERM（温和结束）",
+      "confirmForce": "发送 SIGKILL（强制结束，进程无法捕获）",
+      "cancel": "取消",
+      "terminate": "结束进程",
+      "forceKill": "强制结束",
+      "killing": "处理中...",
+      "commandLabel": "命令",
+      "commands": {
+        "title": "终端命令速查",
+        "description": "可复制的终端命令，端口号跟随上方输入自动更新（当前：{{port}}）。",
+        "osLabel": "操作系统",
+        "macos": "macOS",
+        "linux": "Linux",
+        "windows": "Windows",
+        "check": "查看占用",
+        "kill": "结束进程",
+        "checkPowerShell": "查看占用（PowerShell）",
+        "killPowerShell": "结束进程（PowerShell）",
+        "checkCmd": "查看占用（CMD）",
+        "killCmd": "按 PID 结束进程（CMD）",
+        "copy": "复制",
+        "copied": "已复制",
+        "copyFailed": "复制失败：{{error}}",
+        "hint": "CMD 方式需要将 <PID> 替换为查看占用时得到的进程号。"
+      }
+    },
+    "hideHeader": "隐藏工具箱头部",
+    "showHeader": "显示工具箱头部"
+  },
   "search": {
     "title": "全局搜索",
     "placeholder": "搜索代理、技能、MCP...",
@@ -496,6 +567,7 @@
     "noProjects": "暂无项目，添加一个开始使用。",
     "deleteConfirm": "删除项目「{{name}}」？目录不会被移除。",
     "path": "项目路径",
+    "browse": "浏览",
     "pathRequired": "路径为必填项",
     "nameOptional": "名称（可选，默认取路径最后一段）",
     "agents": "代理",
@@ -510,6 +582,10 @@
     "noSkills": "该项目暂无已应用的技能",
     "appliedTo": "已应用于",
     "rename": "重命名",
+    "copyPath": "复制路径",
+    "copied": "已复制",
+    "openTerminal": "在终端中打开",
+    "openTerminalFailed": "打开终端失败",
     "searchSkills": "搜索技能...",
     "brokenSymlink": "符号链接目标未找到",
     "showMore": "展开其余 {{count}} 个",
@@ -522,13 +598,14 @@
     "availableMcps": "可用 MCP 服务器",
     "reverseScan": {
       "title": "反向扫描",
-      "hint": "扫描本项目各代理目录下直接配置的技能 / MCP，并导入到主工作区配置中集中管理。",
-      "scan": "扫描",
+      "hint": "已自动识别本项目各代理目录下直接配置的技能 / MCP，可导入到主工作区配置中集中管理。",
+      "scan": "重新扫描",
       "scanning": "扫描中...",
       "importing": "导入中...",
       "import": "导入 ({{count}})",
       "imported": "已将 {{count}} 项导入主工作区配置。",
-      "allSynced": "所有扫描到的配置均已同步到主工作区。"
+      "allSynced": "所有扫描到的配置均已同步到主工作区。",
+      "noResults": "未在本项目中识别到本地配置的技能 / MCP。"
     }
   }
 }

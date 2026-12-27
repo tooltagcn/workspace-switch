@@ -2,9 +2,52 @@ import type Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { ProjectAgentEnablement } from './types.js';
+import { resolveTemplateForAgent } from '../agent/template-loader.js';
+import { resolveCandidateDirNames } from '../agent/expand-paths.js';
+
+interface ProjectAgentCandidate {
+  id: string;
+  config_dir_name: string;
+  template_id: string | null;
+}
+
+function getProjectConfigDirNames(agent: ProjectAgentCandidate): string[] {
+  const dirNames = new Set<string>([agent.config_dir_name]);
+  const template = resolveTemplateForAgent({
+    templateId: agent.template_id,
+    configDirName: agent.config_dir_name,
+  });
+  if (template) {
+    for (const dirName of resolveCandidateDirNames(template)) {
+      dirNames.add(dirName);
+    }
+  }
+  return [...dirNames].filter(Boolean);
+}
+
+export function isAgentPresentInProject(projectPath: string, agent: ProjectAgentCandidate): boolean {
+  return getProjectConfigDirNames(agent).some((dirName) =>
+    fs.existsSync(path.join(projectPath, dirName)),
+  );
+}
+
+export function detectProjectAgents(
+  db: Database.Database,
+  projectPath: string,
+): string[] {
+  const agents = db
+    .prepare('SELECT id, config_dir_name, template_id FROM agent WHERE enabled = 1')
+    .all() as ProjectAgentCandidate[];
+
+  return agents
+    .filter((agent) => isAgentPresentInProject(projectPath, agent))
+    .map((agent) => agent.id);
+}
 
 export function initializeProjectAgents(db: Database.Database, projectId: string, projectPath: string): void {
-  const agents = db.prepare('SELECT id, config_dir_name FROM agent WHERE enabled = 1').all() as { id: string; config_dir_name: string }[];
+  const agents = db
+    .prepare('SELECT id, config_dir_name, template_id FROM agent WHERE enabled = 1')
+    .all() as ProjectAgentCandidate[];
 
   const insert = db.prepare(
     `INSERT OR IGNORE INTO project_agent (project_id, agent_id, enabled)
@@ -12,7 +55,7 @@ export function initializeProjectAgents(db: Database.Database, projectId: string
   );
 
   for (const agent of agents) {
-    const agentDirExists = fs.existsSync(path.join(projectPath, agent.config_dir_name));
+    const agentDirExists = isAgentPresentInProject(projectPath, agent);
     insert.run(projectId, agent.id, agentDirExists ? 1 : 0);
   }
 }

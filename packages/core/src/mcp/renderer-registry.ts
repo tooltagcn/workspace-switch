@@ -195,10 +195,15 @@ const tomlTableRenderer: McpRenderer = {
       if (mcp.url) lines.push(`${fieldName(template, 'url')} = "${mcp.url}"`);
     }
 
+    const tomlInlineValue = (value: string): string => {
+      if (value.startsWith('"') && value.endsWith('"')) return value;
+      return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+    };
+
     const transformedEnv = transformEnv(mcp.env, template.entryFormat?.envTransform ?? 'bare');
     if (Object.keys(transformedEnv).length > 0) {
       const envPairs = Object.entries(transformedEnv)
-        .map(([k, v]) => `${k} = ${v}`)
+        .map(([k, v]) => `${k} = ${tomlInlineValue(v)}`)
         .join(', ');
       lines.push(`${fieldName(template, 'env')} = { ${envPairs} }`);
     }
@@ -206,7 +211,7 @@ const tomlTableRenderer: McpRenderer = {
     const transformedHeaders = transformEnv(mcp.headers, template.entryFormat?.envTransform ?? 'bare');
     if (Object.keys(transformedHeaders).length > 0) {
       const headerPairs = Object.entries(transformedHeaders)
-        .map(([k, v]) => `${k} = ${v}`)
+        .map(([k, v]) => `${k} = ${tomlInlineValue(v)}`)
         .join(', ');
       lines.push(`${fieldName(template, 'headers')} = { ${headerPairs} }`);
     }

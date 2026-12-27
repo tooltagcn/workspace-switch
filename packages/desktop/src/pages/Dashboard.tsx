@@ -88,6 +88,7 @@ function QuickActions() {
     { label: t('dashboard.addAgent'), desc: '', onClick: () => navigate('/agents') },
     { label: t('dashboard.addSkill'), desc: '', onClick: () => navigate('/skills') },
     { label: t('dashboard.addMcp'), desc: '', onClick: () => navigate('/mcps') },
+    { label: t('nav.tools'), desc: t('tools.subtitle'), onClick: () => navigate('/tools') },
   ];
 
   return (

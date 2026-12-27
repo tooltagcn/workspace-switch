@@ -133,6 +133,13 @@ const api = {
   // App settings
   getSetting: (key) => ipcRenderer.invoke('settings:get', key),
   setSetting: (key, value) => ipcRenderer.invoke('settings:set', key, value),
+
+  // Tools
+  toolsFindPortOwners: (port) => ipcRenderer.invoke('tools:findPortOwners', port),
+  toolsKillProcess: (pid, signal) => ipcRenderer.invoke('tools:killProcess', pid, signal),
+  toolsCopyText: (text) => ipcRenderer.invoke('tools:copyText', text),
+  toolsOpenExternal: (url) => ipcRenderer.invoke('tools:openExternal', url),
+  toolsOpenTerminal: (dirPath) => ipcRenderer.invoke('tools:openTerminal', dirPath),
 };
 
 contextBridge.exposeInMainWorld('wsApi', api);

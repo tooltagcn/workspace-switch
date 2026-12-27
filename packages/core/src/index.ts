@@ -177,7 +177,19 @@ export { loadPlugins, validatePlugin } from './plugin/loader.js';
 
 export type { Project, CreateProjectInput, UpdateProjectInput, ProjectWithAgents, ProjectAgentEnablement, ProjectSkill } from './project/types.js';
 export { listProjects, getProject, getProjectWithAgents, createProject, updateProject, deleteProject } from './project/manager.js';
-export { getEnabledAgentsForProject, toggleAgentForProject, initializeProjectAgents } from './project/agent-enablement.js';
+export { getEnabledAgentsForProject, toggleAgentForProject, initializeProjectAgents, detectProjectAgents } from './project/agent-enablement.js';
 export { syncProjectSkillToWorkspace, unsyncProjectSkillFromWorkspace, syncProjectMcpToWorkspace, unsyncProjectMcpFromWorkspace, getProjectSkillList, cleanupProjectResources } from './sync/project-sync.js';
 
 export { initLogger, setDebugMode, isDebugMode, getLogFilePath, logger } from './logger/index.js';
+
+export type {
+  PortOwner,
+  PortOwnersResult,
+  KillSignal,
+  KillProcessResult,
+  OpenExternalResult,
+  CopyTextResult,
+  OpenTerminalResult,
+} from './tools/types.js';
+export type { ProcessPlatform } from './tools/process-platform.js';
+export { getProcessPlatform, findPortOwners, killProcess, openTerminal } from './tools/process.js';

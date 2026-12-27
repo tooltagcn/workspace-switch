@@ -35,6 +35,7 @@ const TEMPLATE_FILES = [
   'pi.json',
   'trae.json',
   'trae-cn.json',
+  'grok.json',
 ];
 
 const thisDir = path.dirname(fileURLToPath(import.meta.url));

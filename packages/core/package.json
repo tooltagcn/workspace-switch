@@ -7,7 +7,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "typecheck": "tsc -b",
-    "build": "tsc -b && rm -rf dist/agent/templates && cp -r src/agent/templates dist/agent/templates"
+    "build": "tsc -b && node -e \"const fs=require('fs');fs.rmSync('dist/agent/templates',{recursive:true,force:true});fs.cpSync('src/agent/templates','dist/agent/templates',{recursive:true})\""
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",

@@ -121,6 +121,28 @@ describe('Kimi MCP entry dialect', () => {
   });
 });
 
+describe('Grok Build MCP entry dialect', () => {
+  const template = loadTemplates().find((t) => t.id === 'grok')!;
+
+  it('renders mcp_servers in config.toml with ${VAR} env refs', () => {
+    const result = renderMcpForAgent(stdioMcp, template);
+    expect(result).toContain('[mcp_servers.filesystem]');
+    expect(result).toContain('command = "npx"');
+    expect(result).toContain('env = { GITHUB_TOKEN = "${GITHUB_TOKEN}" }');
+  });
+
+  it('renders http headers as quoted toml inline values', () => {
+    const httpMcp: WsMcpSchema = {
+      name: 'github',
+      transport: 'http',
+      url: 'https://api.githubcopilot.com/mcp/',
+      headers: { Authorization: 'env:GITHUB_TOKEN' },
+    };
+    const result = renderMcpForAgent(httpMcp, template);
+    expect(result).toContain('headers = { Authorization = "${GITHUB_TOKEN}" }');
+  });
+});
+
 describe('Agent template rendering snapshots', () => {
   const templates = loadTemplates();
 
@@ -142,8 +164,8 @@ describe('Agent template rendering snapshots', () => {
     }
   });
 
-  it('loads all 20 templates', () => {
-    expect(templates.length).toBe(20);
+  it('loads all 21 templates', () => {
+    expect(templates.length).toBe(21);
   });
 
   it('all templates pass JSON Schema validation', () => {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { api } from '../../lib/ipc.js';
 import { useProjectStore } from '../../stores/projectStore.js';
 
 interface Props {
@@ -9,12 +10,21 @@ interface Props {
 
 export default function ProjectAddDialog({ open, onClose }: Props) {
   const { t } = useTranslation();
-  const { createProject } = useProjectStore();
+  const { createProject, selectProject } = useProjectStore();
   const [projectPath, setProjectPath] = useState('');
   const [projectName, setProjectName] = useState('');
   const [error, setError] = useState('');
 
   if (!open) return null;
+
+  const handleBrowse = async () => {
+    const result = await api.openDirectoryDialog();
+    if (!result.canceled && result.path) {
+      setProjectPath(result.path);
+      setProjectName((prev) => prev || (result.path!.split(/[\\/]/).filter(Boolean).pop() ?? ''));
+      setError('');
+    }
+  };
 
   const handleSubmit = async () => {
     if (!projectPath.trim()) {
@@ -22,11 +32,12 @@ export default function ProjectAddDialog({ open, onClose }: Props) {
       return;
     }
     try {
-      await createProject({ path: projectPath.trim(), name: projectName.trim() || undefined });
+      const project = await createProject({ path: projectPath.trim(), name: projectName.trim() || undefined });
       setProjectPath('');
       setProjectName('');
       setError('');
       onClose();
+      await selectProject(project.id);
     } catch (err) {
       setError(String(err));
     }
@@ -46,13 +57,22 @@ export default function ProjectAddDialog({ open, onClose }: Props) {
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">
               {t('project.path')} <span className="text-red-500 dark:text-red-400">*</span>
             </label>
-            <input
-              type="text"
-              value={projectPath}
-              onChange={(e) => setProjectPath(e.target.value)}
-              placeholder="/path/to/project"
-              className="w-full px-3 py-2 border dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={projectPath}
+                onChange={(e) => setProjectPath(e.target.value)}
+                placeholder="/path/to/project"
+                className="flex-1 min-w-0 px-3 py-2 border dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+              <button
+                type="button"
+                onClick={handleBrowse}
+                className="shrink-0 px-3 py-2 text-sm text-gray-600 dark:text-gray-300 border dark:border-gray-700 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                {t('project.browse')}
+              </button>
+            </div>
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-1">

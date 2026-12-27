@@ -1,4 +1,4 @@
-import { dialog, ipcMain } from 'electron';
+import { clipboard, dialog, ipcMain, shell } from 'electron';
 import {
   listAgents,
   listAllAgents,
@@ -109,8 +109,11 @@ import {
   getLogFilePath,
   getSetting,
   setSetting,
+  findPortOwners,
+  killProcess,
+  openTerminal,
 } from '@ws/core';
-import type { SkillListFilter, McpListFilter } from '@ws/core';
+import type { SkillListFilter, McpListFilter, KillSignal } from '@ws/core';
 import { getSymlinkImpl } from '@ws/core';
 import os from 'node:os';
 import path from 'node:path';
@@ -251,7 +254,7 @@ export function registerIpcHandlers(): void {
     const seen = new Set(skills.map((s) => s.sourcePath));
     for (const project of listProjects(d)) {
       const enabled = getEnabledAgentsForProject(d, project.id);
-      const enabledIds = new Set(enabled.map((e) => e.agentId));
+      const enabledIds = new Set(enabled.filter((e) => e.enabled).map((e) => e.agentId));
       const agents = listAgents(d).filter((a) => enabledIds.has(a.id));
       for (const s of scanSkillsFromProject(d, project, agents)) {
         if (!seen.has(s.sourcePath)) {
@@ -537,7 +540,7 @@ export function registerIpcHandlers(): void {
     const seen = new Set(mcps.map((m) => `${m.sourcePath}::${m.name}`));
     for (const project of listProjects(d)) {
       const enabled = getEnabledAgentsForProject(d, project.id);
-      const enabledIds = new Set(enabled.map((e) => e.agentId));
+      const enabledIds = new Set(enabled.filter((e) => e.enabled).map((e) => e.agentId));
       const agents = listAgents(d).filter((a) => enabledIds.has(a.id));
       for (const m of scanMcpsFromProject(d, project, agents)) {
         const key = `${m.sourcePath}::${m.name}`;
@@ -896,7 +899,7 @@ export function registerIpcHandlers(): void {
   function getProjectScanAgents(projectId: string) {
     const d = getDb();
     const enabled = getEnabledAgentsForProject(d, projectId);
-    const enabledIds = new Set(enabled.map((e) => e.agentId));
+    const enabledIds = new Set(enabled.filter((e) => e.enabled).map((e) => e.agentId));
     return listAgents(d).filter((a) => enabledIds.has(a.id));
   }
 
@@ -939,6 +942,65 @@ export function registerIpcHandlers(): void {
   ipcMain.handle('settings:get', (_event, key: string) => getSetting(getDb(), key));
   ipcMain.handle('settings:set', (_event, key: string, value: string) => {
     setSetting(getDb(), key, value);
+  });
+
+  // Tools: port owner lookup, process kill, clipboard, external links
+  ipcMain.handle('tools:findPortOwners', async (_event, port: number) => {
+    const result = await findPortOwners(port);
+    if (!result.success) {
+      logger.error('tools:findPortOwners failed:', result.error);
+    }
+    return result;
+  });
+
+  ipcMain.handle('tools:killProcess', async (_event, pid: number, signal: KillSignal) => {
+    const result = await killProcess(pid, signal);
+    if (!result.success) {
+      logger.error('tools:killProcess failed:', result.error);
+    } else {
+      logger.info(`tools:killProcess sent ${result.signal} to ${result.pid}`);
+    }
+    return result;
+  });
+
+  ipcMain.handle('tools:copyText', (_event, text: string) => {
+    try {
+      if (typeof text !== 'string') {
+        throw new Error('Text must be a string');
+      }
+      clipboard.writeText(text);
+      return { success: true };
+    } catch (e) {
+      logger.error('tools:copyText error:', e);
+      return { success: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  });
+
+  ipcMain.handle('tools:openTerminal', async (_event, dirPath: string) => {
+    try {
+      const result = await openTerminal(dirPath);
+      if (!result.success) {
+        logger.error('tools:openTerminal failed:', result.error);
+      }
+      return result;
+    } catch (e) {
+      logger.error('tools:openTerminal error:', e);
+      return { success: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  });
+
+  ipcMain.handle('tools:openExternal', async (_event, url: string) => {
+    try {
+      const parsed = new URL(url);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+        throw new Error('Only http(s) URLs are allowed');
+      }
+      await shell.openExternal(parsed.toString());
+      return { success: true };
+    } catch (e) {
+      logger.error('tools:openExternal error:', e);
+      return { success: false, error: e instanceof Error ? e.message : String(e) };
+    }
   });
 }
 

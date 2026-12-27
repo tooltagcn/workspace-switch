@@ -1,0 +1,20 @@
+{
+  "id": "grok",
+  "name": "Grok Build",
+  "configDirName": ".grok",
+  "mcpFile": "config.toml",
+  "mcpField": "mcp_servers",
+  "skillDir": "skills",
+  "icon": "grok",
+  "targetFormat": "toml-table",
+  "entryFormat": {
+    "format": "toml-table",
+    "envTransform": "${VAR}",
+    "fieldMapping": {
+      "command": "command",
+      "args": "args",
+      "url": "url",
+      "env": "env"
+    }
+  }
+}

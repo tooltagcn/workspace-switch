@@ -29,13 +29,15 @@
       "target": "dmg",
       "icon": "build/icon.icns",
       "extendInfo": {
-        "CFBundleName": "Workspace Switch",
         "CFBundleDisplayName": "Workspace Switch"
       }
     },
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "include": "scripts/installer.nsh"
     },
     "linux": {
       "icon": "build/icon.png",
@@ -50,8 +52,9 @@
     "dev": "node ../../scripts/clean-stale-node-modules.mjs && vite",
     "build": "node ../../scripts/clean-stale-node-modules.mjs && tsc -b && vite build",
     "preview": "vite preview",
-    "electron:dev": "node ../../scripts/clean-stale-node-modules.mjs && concurrently \"vite\" \"wait-on http://localhost:5173 && tsc -b && cp electron/preload.cjs dist/electron/preload.cjs && node scripts/brand-dev-electron.mjs .\"",
-    "electron:build": "node ../../scripts/clean-stale-node-modules.mjs && pnpm --filter @ws/core build && tsc -b && vite build && node -e \"require('fs').copyFileSync('electron/preload.cjs','dist/electron/preload.cjs')\" && electron-builder",
+    "electron:dev": "node ../../scripts/clean-stale-node-modules.mjs && concurrently \"vite\" \"wait-on http://localhost:5173 && tsc -b && node -e \\\"require('fs').copyFileSync('electron/preload.cjs','dist/electron/preload.cjs')\\\" && node scripts/brand-dev-electron.mjs .\"",
+    "electron:build": "node ../../scripts/clean-stale-node-modules.mjs && pnpm --filter @ws/core build && tsc -b && vite build && node -e \"require('fs').copyFileSync('electron/preload.cjs','dist/electron/preload.cjs')\" && electron-builder && node scripts/verify-packaged.mjs",
+    "verify:package": "node scripts/verify-packaged.mjs",
     "rebuild:native": "electron-rebuild -f -w better-sqlite3 -w keytar",
     "typecheck": "tsc -b"
   },

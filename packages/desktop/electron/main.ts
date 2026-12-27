@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, shell } from 'electron';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +28,15 @@ function createWindow(): void {
       contextIsolation: true,
       nodeIntegration: false,
     },
+  });
+
+  // Open links from embedded web content in the system browser instead of
+  // spawning uncontrolled Electron windows.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith('https://') || url.startsWith('http://')) {
+      shell.openExternal(url).catch((err) => logger.error('Failed to open external URL:', err));
+    }
+    return { action: 'deny' };
   });
 
   if (isDev) {
@@ -62,9 +71,18 @@ app.whenReady().then(() => {
   });
 });
 
+app.on('before-quit', () => {
+  try {
+    cleanupIpc();
+  } catch (err) {
+    // Cleanup must never block the app from exiting (e.g. during Windows
+    // uninstall/upgrade, where the installer waits for this process to exit).
+    logger.error('Failed to clean up IPC resources:', err);
+  }
+});
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') {
-    cleanupIpc();
     app.quit();
   }
 });

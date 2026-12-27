@@ -5,10 +5,78 @@ import { useUiStore } from '../stores/uiStore.js';
 import GlobalSearch from './GlobalSearch.js';
 import logo from '../assets/logo.png';
 
+function MenuIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M4 6h16M4 12h16M4 18h16" />
+    </svg>
+  );
+}
+
+function SearchIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m21 21-4.35-4.35" />
+    </svg>
+  );
+}
+
+function ChevronUpIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="m6 15 6-6 6 6" />
+    </svg>
+  );
+}
+
+function ChevronDownIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export default function Layout() {
   const { t } = useTranslation();
   const location = useLocation();
-  const { sidebarOpen, toggleSidebar, theme } = useUiStore();
+  const { sidebarOpen, headerVisible, toggleSidebar, toggleHeader, theme } = useUiStore();
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
@@ -46,6 +114,7 @@ export default function Layout() {
     { path: '/mcps', label: t('nav.mcps') },
     { path: '/projects', label: t('nav.projects') },
     { path: '/providers', label: t('nav.providers') },
+    { path: '/tools', label: t('nav.tools') },
     { path: '/settings', label: t('nav.settings') },
   ];
 
@@ -74,26 +143,71 @@ export default function Layout() {
           </nav>
         </aside>
       )}
-      <div className="flex-1 flex flex-col">
-        <header className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
-          <div className="px-6 py-4 flex items-center justify-between">
-            <button
-              onClick={toggleSidebar}
-              className="p-2 rounded-lg hover:bg-gray-100"
-            >
-              ☰
-            </button>
-            <div className="flex items-center gap-4">
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        {headerVisible ? (
+          <header className="bg-white dark:bg-gray-800 shadow-sm border-b dark:border-gray-700">
+            <div className="px-6 py-4 flex items-center justify-between">
               <button
-                onClick={() => setSearchOpen(true)}
-                className="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-900 rounded-lg hover:bg-gray-200"
+                type="button"
+                onClick={toggleSidebar}
+                title={sidebarOpen ? t('layout.hideSidebar') : t('layout.showSidebar')}
+                aria-label={sidebarOpen ? t('layout.hideSidebar') : t('layout.showSidebar')}
+                className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
-                ⌘K {t('search.placeholder')}
+                <MenuIcon className="h-5 w-5" />
               </button>
-              <div className="text-sm text-gray-600 dark:text-gray-300">{t('app.description')}</div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  className="px-3 py-1.5 text-sm text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-900 rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                >
+                  ⌘K {t('search.placeholder')}
+                </button>
+                <div className="text-sm text-gray-600 dark:text-gray-300">{t('app.description')}</div>
+                <button
+                  type="button"
+                  onClick={toggleHeader}
+                  title={t('layout.hideHeader')}
+                  aria-label={t('layout.hideHeader')}
+                  className="p-2 rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+                >
+                  <ChevronUpIcon className="h-4 w-4" />
+                </button>
+              </div>
             </div>
+          </header>
+        ) : (
+          <div className="absolute left-1/2 top-0 z-30 flex -translate-x-1/2 items-center gap-0.5 rounded-b-lg border border-t-0 border-gray-200 bg-white/95 px-1 py-0.5 shadow-sm backdrop-blur dark:border-gray-700 dark:bg-gray-800/95">
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              title={sidebarOpen ? t('layout.hideSidebar') : t('layout.showSidebar')}
+              aria-label={sidebarOpen ? t('layout.hideSidebar') : t('layout.showSidebar')}
+              className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100"
+            >
+              <MenuIcon className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              title={t('search.title')}
+              aria-label={t('search.title')}
+              className="rounded-md p-1.5 text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100"
+            >
+              <SearchIcon className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={toggleHeader}
+              title={t('layout.showHeader')}
+              aria-label={t('layout.showHeader')}
+              className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100"
+            >
+              <ChevronDownIcon className="h-4 w-4" />
+            </button>
           </div>
-        </header>
+        )}
         <main className="flex-1 overflow-auto p-6">
           <Outlet />
         </main>

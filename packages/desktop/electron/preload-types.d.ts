@@ -1,3 +1,12 @@
+import type {
+  CopyTextResult,
+  KillProcessResult,
+  KillSignal,
+  OpenExternalResult,
+  OpenTerminalResult,
+  PortOwnersResult,
+} from '@ws/core';
+
 export interface WsApi {
   listAgents: () => Promise<any>;
   listAllAgents: () => Promise<any>;
@@ -114,4 +123,11 @@ export interface WsApi {
   // App settings
   getSetting: (key: string) => Promise<string | null>;
   setSetting: (key: string, value: string) => Promise<void>;
+
+  // Tools
+  toolsFindPortOwners: (port: number) => Promise<PortOwnersResult>;
+  toolsKillProcess: (pid: number, signal: KillSignal) => Promise<KillProcessResult>;
+  toolsCopyText: (text: string) => Promise<CopyTextResult>;
+  toolsOpenExternal: (url: string) => Promise<OpenExternalResult>;
+  toolsOpenTerminal: (dirPath: string) => Promise<OpenTerminalResult>;
 }
